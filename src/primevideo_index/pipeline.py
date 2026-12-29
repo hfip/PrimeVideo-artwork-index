@@ -197,6 +197,9 @@ class Indexer:
         except HttpError as exc:
             raise PipelineError(f"Unable to fetch {url} ({exc.status}).") from exc
         self._page_cache[url] = html
+        if len(self._page_cache) > 8:
+            self._page_cache.clear()
+            self._page_cache[url] = html
         return html
 
     def fetch_payload(self, url: str, *, language: str) -> tuple[dict[str, Any], dict[str, str]]:
@@ -985,33 +988,60 @@ class Indexer:
         shard_index = int(self.shard_index or 0)
         assigned = [pid for offset, pid in enumerate(pending) if offset % shard_count == shard_index]
         resolved = dict(state.get("resolved_ids") or {})
+        report_path = output / "shard-result.json"
         report = {
             "shard_index": shard_index,
             "shard_count": shard_count,
             "assigned": len(assigned),
             "resolved": {},
             "failed": {},
+            "retryable": {},
             "leftover": [],
             "indexed_titles": [],
+            "related_ids": [],
         }
+        if report_path.exists():
+            try:
+                previous_report = json.loads(report_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                previous_report = {}
+            if isinstance(previous_report, dict):
+                report["resolved"].update(previous_report.get("resolved") or {})
+                report["indexed_titles"].extend(previous_report.get("indexed_titles") or [])
+                report["related_ids"].extend(previous_report.get("related_ids") or [])
+                resolved.update({str(k): str(v) for k, v in (previous_report.get("resolved") or {}).items()})
+        done = set(report["resolved"])
+
+        def checkpoint() -> None:
+            report["time_budget_hit"] = bool(self.time_budget_hit)
+            report["elapsed_seconds"] = round(self.elapsed_seconds(), 1)
+            write_json(report_path, report, compact=True)
+
         for listing_id in assigned:
+            if listing_id in done:
+                continue
             if self.budget_exceeded():
                 report["leftover"].append(listing_id)
                 continue
             canonical = resolved.get(listing_id)
-            if canonical and canonical in existing:
+            if canonical and (canonical in existing or (titles_out / f"{canonical}.json").exists()):
                 report["resolved"][listing_id] = canonical
+                done.add(listing_id)
+                checkpoint()
                 continue
             listing = (state.get("listing_artwork") or {}).get(listing_id) or {"listing_id": listing_id}
             try:
                 record = self.index_one(listing_id, listing, known_ids=set(existing))
             except Exception as exc:  # noqa: BLE001
-                report["failed"][listing_id] = str(exc)
+                report["retryable"][listing_id] = str(exc)
                 report["leftover"].append(listing_id)
+                checkpoint()
                 continue
             if record is None:
-                report["failed"][listing_id] = "detail page unavailable"
+                # Status 0 and other fetch misses stay retryable for the next run.
+                report["retryable"][listing_id] = "detail page unavailable"
                 report["leftover"].append(listing_id)
+                checkpoint()
                 continue
             title_id = str(record["id"])
             related = [str(x) for x in record.pop("_related_ids", []) or []]
@@ -1020,6 +1050,8 @@ class Indexer:
             resolved[listing_id] = title_id
             resolved[title_id] = title_id
             if alias_only:
+                done.add(listing_id)
+                checkpoint()
                 continue
             now = utc_now()
             previous = existing.get(title_id)
@@ -1036,14 +1068,13 @@ class Indexer:
             write_json(titles_out / f"{title_id}.json", record, compact=True)
             existing[title_id] = record
             report["indexed_titles"].append(title_id)
-            # Related ids discovered here are merged later; shards only record them.
-            report.setdefault("related_ids", [])
+            done.add(listing_id)
             for related_id in related:
                 if len(related_id) >= 20 and related_id not in report["related_ids"]:
                     report["related_ids"].append(related_id)
-        report["time_budget_hit"] = bool(self.time_budget_hit)
-        report["elapsed_seconds"] = round(self.elapsed_seconds(), 1)
-        write_json(output / "shard-result.json", report, compact=True)
+            self._page_cache.clear()
+            checkpoint()
+        checkpoint()
         report["mode"] = "shard"
         return report
 
@@ -1075,6 +1106,7 @@ class Indexer:
             for listing_id, reason in (report.get("failed") or {}).items():
                 failed[str(listing_id)] = str(reason)
             leftover.extend(str(x) for x in report.get("leftover") or [])
+            leftover.extend(str(x) for x in (report.get("retryable") or {}))
             related_ids.extend(str(x) for x in report.get("related_ids") or [])
 
         pending = []

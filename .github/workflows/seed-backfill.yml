@@ -6,7 +6,7 @@ on:
       shard_count:
         description: "Number of parallel index shards"
         required: false
-        default: "16"
+        default: "20"
       import_seeds:
         description: "Import unseen ids from the public id list before sharding"
         required: false
@@ -18,7 +18,11 @@ on:
       time_budget_minutes:
         description: "Per-shard time budget in minutes"
         required: false
-        default: "300"
+        default: "110"
+      salvage_run_id:
+        description: "If set, skip indexing and merge artifacts from this earlier run id"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -30,6 +34,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: ${{ github.event.inputs.salvage_run_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -54,11 +59,11 @@ jobs:
       - name: Build shard matrix
         id: matrix
         env:
-          SHARD_COUNT: ${{ github.event.inputs.shard_count || '16' }}
+          SHARD_COUNT: ${{ github.event.inputs.shard_count || '20' }}
         run: |
           python - <<'PY'
           import json, os
-          count = max(1, min(20, int(os.environ.get("SHARD_COUNT") or 16)))
+          count = max(1, min(20, int(os.environ.get("SHARD_COUNT") or 20)))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
               handle.write("shards=" + json.dumps(list(range(count))) + "\n")
               handle.write(f"shard_count={count}\n")
@@ -73,8 +78,9 @@ jobs:
 
   index:
     needs: prepare
+    if: ${{ github.event.inputs.salvage_run_id == '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -97,35 +103,111 @@ jobs:
           name: prepared-state
           path: prepared
 
-      - name: Index shard
+      - name: Index shard chunk 1
         env:
           SHARD_INDEX: ${{ matrix.shard }}
           SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
-          TIME_BUDGET: ${{ github.event.inputs.time_budget_minutes || '300' }}
         run: |
           cp prepared/state.json data/state.json
-          python -m primevideo_index \
-            --mode shard \
-            --shard-index "$SHARD_INDEX" \
-            --shard-count "$SHARD_COUNT" \
-            --shard-output shard-output \
-            --with-episodes \
-            --workers 2 \
-            --pause 0.4 \
-            --time-budget-minutes "$TIME_BUDGET" \
-            --json
+          python -m primevideo_index --mode shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --with-episodes --workers 2 --pause 0.4 --time-budget-minutes 20 --json
 
-      - name: Upload shard titles
+      - name: Upload shard chunk 1
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: shard-${{ matrix.shard }}
+          name: shard-${{ matrix.shard }}-1
+          path: shard-output
+          if-no-files-found: warn
+
+      - name: Index shard chunk 2
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+        run: |
+          python -m primevideo_index --mode shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --with-episodes --workers 2 --pause 0.4 --time-budget-minutes 20 --json
+
+      - name: Upload shard chunk 2
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-2
+          path: shard-output
+          if-no-files-found: warn
+
+      - name: Index shard chunk 3
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+        run: |
+          python -m primevideo_index --mode shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --with-episodes --workers 2 --pause 0.4 --time-budget-minutes 20 --json
+
+      - name: Upload shard chunk 3
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-3
+          path: shard-output
+          if-no-files-found: warn
+
+      - name: Index shard chunk 4
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+        run: |
+          python -m primevideo_index --mode shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --with-episodes --workers 2 --pause 0.4 --time-budget-minutes 20 --json
+
+      - name: Upload shard chunk 4
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-4
+          path: shard-output
+          if-no-files-found: warn
+
+      - name: Index shard chunk 5
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+        run: |
+          python -m primevideo_index --mode shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --with-episodes --workers 2 --pause 0.4 --time-budget-minutes 20 --json
+
+      - name: Upload shard chunk 5
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-5
+          path: shard-output
+          if-no-files-found: warn
+
+      - name: Index shard chunk 6
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          TIME_BUDGET: ${{ github.event.inputs.time_budget_minutes || '110' }}
+        run: |
+          python - <<'PY'
+          import os
+          budget = max(10, int(float(os.environ.get("TIME_BUDGET") or 110)) - 100)
+          open("/tmp/final-budget", "w", encoding="utf-8").write(str(budget))
+          PY
+          python -m primevideo_index --mode shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --with-episodes --workers 2 --pause 0.4 --time-budget-minutes "$(cat /tmp/final-budget)" --json
+
+      - name: Upload shard chunk 6
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-6
           path: shard-output
           if-no-files-found: warn
 
   merge:
     needs: [prepare, index]
-    if: ${{ always() && needs.prepare.result == 'success' }}
+    if: ${{ github.event.inputs.salvage_run_id == '' && !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -199,8 +281,94 @@ jobs:
           fi
           gh release upload data-latest data/primevideo.sqlite.gz --clobber
 
-      - name: Fail if any shard failed
+      - name: Report shard failures
         if: ${{ needs.index.result != 'success' }}
         run: |
-          echo "One or more shards failed. Merged completed shard output; rerun the workflow for leftovers."
+          echo "One or more shards failed. Completed shard output was merged; rerun for leftovers."
+
+  salvage:
+    if: ${{ github.event.inputs.salvage_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Download artifacts from the earlier run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.inputs.salvage_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts
+
+      - name: Merge salvaged shards and export
+        run: |
+          if [ ! -f artifacts/prepared-state/state.json ]; then
+            echo "Missing prepared-state artifact on run ${{ github.event.inputs.salvage_run_id }}"
+            exit 1
+          fi
+          cp artifacts/prepared-state/state.json data/state.json
+          mkdir -p shard-input
+          found=0
+          for dir in artifacts/shard-*; do
+            if [ -d "$dir" ]; then
+              cp -a "$dir" "shard-input/$(basename "$dir")"
+              found=1
+            fi
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No shard artifacts found on run ${{ github.event.inputs.salvage_run_id }}"
+            exit 1
+          fi
+          python -m primevideo_index --mode merge-shards --shard-input shard-input --json
+
+      - name: Validate exported index
+        run: python -m primevideo_index --mode validate --json
+
+      - name: Commit merged catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
+          if git diff --cached --quiet; then
+            echo "No file changes."
+            exit 0
+          fi
+          git commit -m "Salvage sharded Prime Video seed backfill"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            echo "Push attempt ${attempt} failed; retrying after rebase."
+            sleep $((attempt * 5))
+          done
+          echo "Unable to push salvaged catalog after retries."
           exit 1
+
+      - name: Publish SQLite release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/primevideo.sqlite.gz ]; then
+            echo "Missing data/primevideo.sqlite.gz"
+            exit 1
+          fi
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest \
+              --title "Latest index data" \
+              --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
+              --latest=false
+          fi
+          gh release upload data-latest data/primevideo.sqlite.gz --clobber
