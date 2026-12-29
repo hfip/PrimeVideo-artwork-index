@@ -40,6 +40,9 @@ def empty_state() -> dict[str, Any]:
         "last_round_new_ids": None,
         "listing_pages_since_new": 0,
         "listing_saturated": False,
+        "seed_source": {},
+        "seed_results": {},
+        "seed_ids": [],
     }
 
 
@@ -70,6 +73,7 @@ def load_state(path: Path) -> dict[str, Any]:
         "pending_listing_urls",
         "visited_listing_urls",
         "bfs_rounds",
+        "seed_ids",
     ):
         if not isinstance(state.get(key), list):
             state[key] = []
@@ -81,6 +85,8 @@ def load_state(path: Path) -> dict[str, Any]:
         "gap_attempts",
         "unavailable_attempts",
         "listing_artwork",
+        "seed_source",
+        "seed_results",
     ):
         if not isinstance(state.get(key), dict):
             state[key] = {}
@@ -142,6 +148,9 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
     )
     compacted["listing_discovery_complete"] = bool(state.get("listing_discovery_complete"))
     compacted["bfs_rounds"] = list(state.get("bfs_rounds") or [])[-40:]
+    compacted["seed_source"] = dict(state.get("seed_source") or {})
+    compacted["seed_results"] = dict(state.get("seed_results") or {})
+    compacted["seed_ids"] = [str(x) for x in state.get("seed_ids") or []]
     return compacted
 
 

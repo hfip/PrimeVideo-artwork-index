@@ -161,6 +161,11 @@ class Indexer:
         self.marked_unavailable_ids: list[str] = []
         self.observed_region: str | None = None
         self.observed_rating_country: str | None = None
+        self.shard_index = 0
+        self.shard_count = 1
+        self.shard_output: str | None = None
+        self.shard_input: str | None = None
+        self.seed_url: str | None = None
 
     def elapsed_seconds(self) -> float:
         return max(0.0, time.monotonic() - self._run_started)
@@ -771,6 +776,12 @@ class Indexer:
             result = self.smoke()
             result["mode"] = "smoke"
             return result
+        if mode == "import-seeds":
+            return self.import_seeds()
+        if mode == "shard":
+            return self.run_shard()
+        if mode == "merge-shards":
+            return self.merge_shards()
 
         self.settings.data_dir.mkdir(parents=True, exist_ok=True)
         try:
@@ -942,4 +953,176 @@ class Indexer:
             "stats": exported["stats"],
             "observed_region": state.get("observed_region") or smoke.get("observed_region"),
             "rating_country": state.get("observed_rating_country") or smoke.get("rating_country"),
+        }
+
+    def import_seeds(self) -> dict[str, Any]:
+        from primevideo_index.seeds import SEED_INDEX_URL, SeedImportError, extract_seed_ids, fetch_seed_payload, import_seed_ids
+
+        self.settings.data_dir.mkdir(parents=True, exist_ok=True)
+        state = load_state(self.settings.data_dir / "state.json")
+        url = self.seed_url or SEED_INDEX_URL
+        try:
+            payload = fetch_seed_payload(url)
+        except SeedImportError as exc:
+            raise PipelineError(str(exc)) from exc
+        seed_ids = extract_seed_ids(payload)
+        if not seed_ids:
+            raise PipelineError("Seed id list contained no usable Prime Video ids.")
+        result = import_seed_ids(state, seed_ids, source_url=url)
+        save_state(self.settings.data_dir / "state.json", state)
+        result["mode"] = "import-seeds"
+        return result
+
+    def run_shard(self) -> dict[str, Any]:
+        output = Path(self.shard_output or (self.settings.root / "shard-output"))
+        titles_out = output / "titles"
+        titles_out.mkdir(parents=True, exist_ok=True)
+        self.load_robots()
+        state = load_state(self.settings.data_dir / "state.json")
+        existing = load_existing_titles(self.settings.data_dir)
+        pending = [str(x) for x in state.get("pending_index_ids") or []]
+        shard_count = max(1, int(self.shard_count or 1))
+        shard_index = int(self.shard_index or 0)
+        assigned = [pid for offset, pid in enumerate(pending) if offset % shard_count == shard_index]
+        resolved = dict(state.get("resolved_ids") or {})
+        report = {
+            "shard_index": shard_index,
+            "shard_count": shard_count,
+            "assigned": len(assigned),
+            "resolved": {},
+            "failed": {},
+            "leftover": [],
+            "indexed_titles": [],
+        }
+        for listing_id in assigned:
+            if self.budget_exceeded():
+                report["leftover"].append(listing_id)
+                continue
+            canonical = resolved.get(listing_id)
+            if canonical and canonical in existing:
+                report["resolved"][listing_id] = canonical
+                continue
+            listing = (state.get("listing_artwork") or {}).get(listing_id) or {"listing_id": listing_id}
+            try:
+                record = self.index_one(listing_id, listing, known_ids=set(existing))
+            except Exception as exc:  # noqa: BLE001
+                report["failed"][listing_id] = str(exc)
+                report["leftover"].append(listing_id)
+                continue
+            if record is None:
+                report["failed"][listing_id] = "detail page unavailable"
+                report["leftover"].append(listing_id)
+                continue
+            title_id = str(record["id"])
+            related = [str(x) for x in record.pop("_related_ids", []) or []]
+            alias_only = bool(record.pop("_alias_only", False))
+            report["resolved"][listing_id] = title_id
+            resolved[listing_id] = title_id
+            resolved[title_id] = title_id
+            if alias_only:
+                continue
+            now = utc_now()
+            previous = existing.get(title_id)
+            record["first_seen"] = (previous or {}).get("first_seen") or now
+            record["last_seen"] = now
+            record["available"] = True
+            record["removed_at"] = None
+            for alias in record.get("listing_ids") or []:
+                resolved[str(alias)] = title_id
+                report["resolved"][str(alias)] = title_id
+            for season in record.get("seasons") or []:
+                if season.get("id"):
+                    resolved[str(season["id"])] = title_id
+            write_json(titles_out / f"{title_id}.json", record, compact=True)
+            existing[title_id] = record
+            report["indexed_titles"].append(title_id)
+            # Related ids discovered here are merged later; shards only record them.
+            report.setdefault("related_ids", [])
+            for related_id in related:
+                if len(related_id) >= 20 and related_id not in report["related_ids"]:
+                    report["related_ids"].append(related_id)
+        report["time_budget_hit"] = bool(self.time_budget_hit)
+        report["elapsed_seconds"] = round(self.elapsed_seconds(), 1)
+        write_json(output / "shard-result.json", report, compact=True)
+        report["mode"] = "shard"
+        return report
+
+    def merge_shards(self) -> dict[str, Any]:
+        source = Path(self.shard_input or (self.settings.root / "shard-input"))
+        if not source.exists():
+            raise PipelineError(f"Shard input directory does not exist: {source}")
+        state = load_state(self.settings.data_dir / "state.json")
+        existing = load_existing_titles(self.settings.data_dir)
+        titles_dir = self.settings.data_dir / "titles"
+        titles_dir.mkdir(parents=True, exist_ok=True)
+        resolved = state.setdefault("resolved_ids", {})
+        related_ids: list[str] = []
+        failed: dict[str, str] = {}
+        leftover: list[str] = []
+        copied = 0
+        for result_path in sorted(source.rglob("shard-result.json")):
+            report = json.loads(result_path.read_text(encoding="utf-8"))
+            shard_titles = result_path.parent / "titles"
+            if shard_titles.exists():
+                for title_path in shard_titles.glob("*.json"):
+                    record = json.loads(title_path.read_text(encoding="utf-8"))
+                    title_id = str(record.get("id") or title_path.stem)
+                    write_json(titles_dir / f"{title_id}.json", record, compact=True)
+                    existing[title_id] = record
+                    copied += 1
+            for listing_id, title_id in (report.get("resolved") or {}).items():
+                resolved[str(listing_id)] = str(title_id)
+            for listing_id, reason in (report.get("failed") or {}).items():
+                failed[str(listing_id)] = str(reason)
+            leftover.extend(str(x) for x in report.get("leftover") or [])
+            related_ids.extend(str(x) for x in report.get("related_ids") or [])
+
+        pending = []
+        seen = set()
+        for listing_id in list(state.get("pending_index_ids") or []) + related_ids + leftover:
+            listing_id = str(listing_id)
+            if listing_id in seen:
+                continue
+            seen.add(listing_id)
+            canonical = resolved.get(listing_id)
+            if canonical and canonical in existing:
+                continue
+            pending.append(listing_id)
+        state["pending_index_ids"] = pending
+        state["resolved_ids"] = resolved
+        seed_ids = [str(x) for x in state.get("seed_ids") or []]
+        seed_source = state.get("seed_source") or {}
+        resolved_seeds = sum(1 for seed_id in seed_ids if resolved.get(seed_id) in existing)
+        failed_seeds = sum(1 for seed_id in seed_ids if seed_id in failed and resolved.get(seed_id) not in existing)
+        state["seed_results"] = {
+            "updated_at": utc_now(),
+            "copied_titles": copied,
+            "failed_ids": len(failed),
+            "pending_after_merge": len(pending),
+            "seed_resolved": resolved_seeds,
+            "seed_failed": failed_seeds,
+            "failures": dict(list(failed.items())[:200]),
+        }
+        titles = list(existing.values())
+        exported = export_outputs(
+            data_dir=self.settings.data_dir,
+            docs_data_dir=self.settings.docs_data_dir,
+            root=self.settings.root,
+            titles=titles,
+            state=state,
+        )
+        state["discovery_complete"] = bool(state.get("listing_discovery_complete")) and not pending
+        save_state(self.settings.data_dir / "state.json", state)
+        return {
+            "mode": "merge-shards",
+            "copied_titles": copied,
+            "titles": len(titles),
+            "pending_index": len(pending),
+            "failed_ids": len(failed),
+            "stats": exported["stats"],
+            "fingerprint": exported["fingerprint"],
+            "seed_source": seed_source,
+            "resolved_seeds": resolved_seeds,
+            "failed_seeds": failed_seeds,
+            "seed_ids": seed_ids,
         }

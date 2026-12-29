@@ -1,0 +1,206 @@
+name: Seed backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      shard_count:
+        description: "Number of parallel index shards"
+        required: false
+        default: "16"
+      import_seeds:
+        description: "Import unseen ids from the public id list before sharding"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      time_budget_minutes:
+        description: "Per-shard time budget in minutes"
+        required: false
+        default: "300"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: update-index
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      shards: ${{ steps.matrix.outputs.shards }}
+      shard_count: ${{ steps.matrix.outputs.shard_count }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Import public discovery seeds
+        if: ${{ github.event.inputs.import_seeds != 'false' }}
+        run: python -m primevideo_index --mode import-seeds --json
+
+      - name: Build shard matrix
+        id: matrix
+        env:
+          SHARD_COUNT: ${{ github.event.inputs.shard_count || '16' }}
+        run: |
+          python - <<'PY'
+          import json, os
+          count = max(1, min(20, int(os.environ.get("SHARD_COUNT") or 16)))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write("shards=" + json.dumps(list(range(count))) + "\n")
+              handle.write(f"shard_count={count}\n")
+          PY
+
+      - name: Upload prepared crawl state
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared-state
+          path: data/state.json
+          if-no-files-found: error
+
+  index:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Download prepared crawl state
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-state
+          path: prepared
+
+      - name: Index shard
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          TIME_BUDGET: ${{ github.event.inputs.time_budget_minutes || '300' }}
+        run: |
+          cp prepared/state.json data/state.json
+          python -m primevideo_index \
+            --mode shard \
+            --shard-index "$SHARD_INDEX" \
+            --shard-count "$SHARD_COUNT" \
+            --shard-output shard-output \
+            --with-episodes \
+            --workers 2 \
+            --pause 0.4 \
+            --time-budget-minutes "$TIME_BUDGET" \
+            --json
+
+      - name: Upload shard titles
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard-output
+          if-no-files-found: warn
+
+  merge:
+    needs: [prepare, index]
+    if: ${{ always() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Download prepared state and shard outputs
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Merge shards and export
+        run: |
+          cp artifacts/prepared-state/state.json data/state.json
+          mkdir -p shard-input
+          for dir in artifacts/shard-*; do
+            if [ -d "$dir" ]; then
+              cp -a "$dir" "shard-input/$(basename "$dir")"
+            fi
+          done
+          python -m primevideo_index --mode merge-shards --shard-input shard-input --json
+
+      - name: Validate exported index
+        run: python -m primevideo_index --mode validate --json
+
+      - name: Commit merged catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
+          if git diff --cached --quiet; then
+            echo "No file changes."
+            exit 0
+          fi
+          git commit -m "Merge sharded Prime Video seed backfill"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            echo "Push attempt ${attempt} failed; retrying after rebase."
+            sleep $((attempt * 5))
+          done
+          echo "Unable to push merged catalog after retries."
+          exit 1
+
+      - name: Publish SQLite release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/primevideo.sqlite.gz ]; then
+            echo "Missing data/primevideo.sqlite.gz"
+            exit 1
+          fi
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest \
+              --title "Latest index data" \
+              --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
+              --latest=false
+          fi
+          gh release upload data-latest data/primevideo.sqlite.gz --clobber
+
+      - name: Fail if any shard failed
+        if: ${{ needs.index.result != 'success' }}
+        run: |
+          echo "One or more shards failed. Merged completed shard output; rerun the workflow for leftovers."
+          exit 1

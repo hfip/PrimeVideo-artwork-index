@@ -1,0 +1,13 @@
+from pathlib import Path
+
+WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "seed-backfill.yml"
+
+
+def test_seed_backfill_workflow_shards_and_merges():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "workflow_dispatch" in text
+    assert "mode import-seeds" in text or "--mode import-seeds" in text
+    assert "--mode shard" in text
+    assert "--mode merge-shards" in text
+    assert "git pull --rebase origin main" in text
+    assert "primevideo.sqlite.gz" in text
