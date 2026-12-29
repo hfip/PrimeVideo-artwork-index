@@ -15,7 +15,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--mode",
-        choices=("smoke", "backfill", "daily", "export", "validate"),
+        choices=("smoke", "backfill", "daily", "auto", "export", "validate"),
         default="backfill",
         help="Run mode",
     )

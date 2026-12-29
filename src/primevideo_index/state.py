@@ -33,6 +33,13 @@ def empty_state() -> dict[str, Any]:
         "gap_attempts": {},
         "unavailable_attempts": {},
         "listing_artwork": {},
+        "pending_listing_urls": [],
+        "visited_listing_urls": [],
+        "listing_discovery_complete": False,
+        "bfs_rounds": [],
+        "last_round_new_ids": None,
+        "listing_pages_since_new": 0,
+        "listing_saturated": False,
     }
 
 
@@ -60,6 +67,9 @@ def load_state(path: Path) -> dict[str, Any]:
         "pending_index_ids",
         "unavailable_ids",
         "recent",
+        "pending_listing_urls",
+        "visited_listing_urls",
+        "bfs_rounds",
     ):
         if not isinstance(state.get(key), list):
             state[key] = []
@@ -118,6 +128,10 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
                 "title_en": value.get("title_en"),
             }
     compacted["listing_artwork"] = artwork
+    compacted["pending_listing_urls"] = [str(x) for x in state.get("pending_listing_urls") or []]
+    compacted["visited_listing_urls"] = sorted({str(x) for x in state.get("visited_listing_urls") or []})
+    compacted["listing_discovery_complete"] = bool(state.get("listing_discovery_complete"))
+    compacted["bfs_rounds"] = list(state.get("bfs_rounds") or [])[-40:]
     return compacted
 
 
@@ -125,7 +139,17 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = compact_state(state)
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    state.update(payload)
+    # Keep live nested containers attached. Replacing them would detach callers
+    # that still hold references such as state["titles"] or state["resolved_ids"].
+    for key, value in payload.items():
+        current = state.get(key)
+        if isinstance(current, dict) and isinstance(value, dict):
+            current.clear()
+            current.update(value)
+        elif isinstance(current, list) and isinstance(value, list):
+            current[:] = value
+        else:
+            state[key] = value
 
 
 def episode_fingerprint_hash(title: dict[str, Any]) -> str:

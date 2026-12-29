@@ -7,18 +7,19 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Indexer mode"
+        description: "Indexer mode. auto continues a backfill until the frontier is exhausted, then switches to daily."
         required: false
-        default: "daily"
+        default: "auto"
         type: choice
         options:
+          - auto
           - daily
           - backfill
           - smoke
       max_titles:
-        description: "Maximum titles to index this run"
+        description: "Maximum titles to index this run. Use 0 for no title cap."
         required: false
-        default: "200"
+        default: "0"
 
 permissions:
   contents: write
@@ -62,8 +63,8 @@ jobs:
         id: indexer
         if: ${{ github.event.inputs.mode != 'smoke' }}
         env:
-          MODE: ${{ github.event.inputs.mode || 'daily' }}
-          MAX_TITLES: ${{ github.event.inputs.max_titles || '200' }}
+          MODE: ${{ github.event.inputs.mode || 'auto' }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
         run: python -m primevideo_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 3 --time-budget-minutes 75
 
       - name: Validate exported index
