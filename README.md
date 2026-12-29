@@ -8,6 +8,7 @@ The indexer:
 - Collects bilingual title details from public detail pages
 - Stores official poster, logo, and backdrop URLs without downloading image files
 - Honors `robots.txt` and does not call `/api` or `/search`
+- Can add discovery seeds from a public id list. Only the ids are imported; titles, posters, and other fields from that list are ignored, and the crawler fetches metadata and official artwork from Prime Video
 
 The dashboard is a static Arabic page published from `docs/`.
 
@@ -75,6 +76,8 @@ Modes:
 - `backfill`: walks the public listing frontier, including pagination, see-more browse grids, genres, collections, kids, and related detail-page titles, then indexes pending titles. `--max-titles 0` continues until the frontier is exhausted or the time budget is reached. Progress is stored in `data/state.json` so the next run can resume
 - `daily`: after the full backfill is complete, detects newly listed titles, refreshes artwork or episode gaps at most once every 7 days per title, and marks titles that disappeared from listing pages unavailable without deleting history
 - `auto`: continues `backfill` until discovery and indexing are complete, then switches to `daily`
+- `import-seeds`: fetches a public id list, keeps only Prime Video ids, and prepends unseen ids to the frontier in `data/state.json`
+- `shard` / `merge-shards`: index one slice of the pending frontier and combine shard outputs
 - `export`: regenerates JSON, SQLite, `llms.txt`, and `docs/feed.xml` from the current records
 - `validate`: checks exported JSON against `schema/` and confirms catalog, title-file, and stats counts agree
 
@@ -98,6 +101,7 @@ Published JSON Schema URLs:
 
 ## GitHub Actions
 
+- `seed-backfill.yml`: manual workflow that can import public discovery seeds, split the pending frontier across parallel shards, merge the shard outputs, validate, and commit to `main`. Rerun it to continue leftovers.
 - `update-index.yml`: runs at `00:30 Asia/Riyadh` (`21:30 UTC`) and, while the backfill is incomplete, also at `01:30`, `05:30`, `09:30`, `13:30`, and `17:30 UTC`. Each run resumes `data/state.json`, uses a 75-minute budget, commits progress, and queues the next run if the frontier is still open. After `discovery_complete: true`, extra slots exit and the `21:30 UTC` run switches to daily incremental updates. Manual runs accept `mode` and `max_titles`. Scheduled runs use `auto`. Listing-discovered titles are indexed before related-title BFS ids, already resolved aliases are not refetched, and a page fetched twice in one run is reused. It starts with a smoke check so blocking is visible. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow pushes `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt` only when content actually changes. After export it runs `--mode validate`. If validation fails, the job writes the first errors to the step summary, skips the data commit and the SQLite release upload, and opens or comments on an `index-health` issue. After a successful validation it checks catalog health. If total titles fell by more than 5%, or the run saved 0 titles after a catalog already existed, publishing is skipped. After successful validation and health checks it uploads `primevideo.sqlite.gz` to the rolling `data-latest` GitHub Release. The next healthy run comments on an open health issue and closes it.
 - `watchdog.yml`: every 6 hours (`17 */6 * * *`) and on manual dispatch, checks the last successful `update-index.yml` run through the GitHub API. If that successful run is more than 48 hours old, or none exists, the watchdog opens or comments on the existing `index-health` issue.
 - `ci.yml`: runs `pytest` and `--mode validate` against the committed data on pushes and pull requests.

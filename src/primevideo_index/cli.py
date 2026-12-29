@@ -15,7 +15,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--mode",
-        choices=("smoke", "backfill", "daily", "auto", "export", "validate"),
+        choices=(
+            "smoke",
+            "backfill",
+            "daily",
+            "auto",
+            "export",
+            "validate",
+            "import-seeds",
+            "shard",
+            "merge-shards",
+        ),
         default="backfill",
         help="Run mode",
     )
@@ -47,6 +57,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Stop resolve/index loops after N minutes; 0 means no limit",
     )
+    parser.add_argument("--shard-index", type=int, default=0, help="Zero-based shard index")
+    parser.add_argument("--shard-count", type=int, default=1, help="Total shard count")
+    parser.add_argument("--shard-output", default=None, help="Directory for shard title files and the shard report")
+    parser.add_argument("--shard-input", default=None, help="Directory containing downloaded shard outputs")
+    parser.add_argument("--seed-url", default=None, help="Public id-list URL used only to extract Prime Video ids")
     return parser
 
 
@@ -68,6 +83,11 @@ def main(argv: list[str] | None = None) -> int:
         time_budget_minutes=args.time_budget_minutes,
     )
     indexer = Indexer(settings)
+    indexer.shard_index = args.shard_index
+    indexer.shard_count = args.shard_count
+    indexer.shard_output = args.shard_output
+    indexer.shard_input = args.shard_input
+    indexer.seed_url = args.seed_url
     try:
         result = indexer.run()
     except PipelineError as exc:
