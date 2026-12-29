@@ -1,0 +1,816 @@
+{
+  "generated_at": "2026-12-29T01:31:58Z",
+  "count": 90,
+  "items": [
+    {
+      "id": "0LAX0XFANPXMFOTVAFV5H0LD1H",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "كازينو رويال (2006)",
+      "title_en": "Casino Royale",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0PUT25SDADKR8Y2FLY15HQA29P",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "صناعة أمريكية",
+      "title_en": "American Made",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0PUKEL9HY1DSANNW10T8KE88F1",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "High Heat",
+      "title_en": "High Heat",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0HSSAZ74MP50SC68DQCLDBPUQ7",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Guy Ritchie's The Covenant",
+      "title_en": "Guy Ritchie's The Covenant",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0H2PID0WYOB9GV1RV213BWBLJX",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "It Happened on 5th Avenue",
+      "title_en": "It Happened on 5th Avenue",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0LFWIU2C41WFB9L421X5GKDAKC",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Christmas in Connecticut",
+      "title_en": "Christmas in Connecticut",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0JE6J6UWXTKEA94AL6H8DW7XSW",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Hotel For the Holiday",
+      "title_en": "Hotel For the Holiday",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0GEPHB8J802DUUK50KCUVQRE7J",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "آوت أوف تايم",
+      "title_en": "Out of Time",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0QIKPBXTU7QFHEHLT4BMU1N47O",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "No Time To Die",
+      "title_en": "No Time to Die",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0IH41VSUEK7XITN7Q7NTZGXSON",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Stillwater",
+      "title_en": "Stillwater",
+      "detected_at": "2026-12-29T01:31:02Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0MAXCP2HZJWBZEGZVHJR2HA0CG",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Calm Like A Bomb",
+      "title_en": "Calm Like A Bomb",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0OJW52I8RPP4MKLUI8M0Y2ZATR",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Underwater",
+      "title_en": "Underwater",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0LCSNR0C9Z0SG9DHS6Q5KIQXG5",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Emma.",
+      "title_en": "Emma. (2020) (4K UHD)",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0QBUA4OB56M2NPOBSZQ6A03QFN",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Sanditon",
+      "title_en": "Sanditon",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0U8GQXHVMRNB8KL0ZACWTXGMFY",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "A Christmas in Vermont",
+      "title_en": "A Christmas in Vermont",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0LTRYFL6MO1EFRJNXI4OPWDB8B",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Mark Felt - The Man Who Brought Down The White House",
+      "title_en": "Mark Felt - The Man Who Brought Down The White House",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0LPI89B1757UA6GX3FB1BHSG1J",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Security",
+      "title_en": "Security",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0TZVNFKJ2NH777C13W4PM3PS4Z",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Heat",
+      "title_en": "Heat",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0R8V4R02XHBB3AXCGP7VX3KNMT",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Free State of Jones",
+      "title_en": "Free State of Jones",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0SC69IKD26KP82MBXI2T75LDMR",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Krampus",
+      "title_en": "Krampus",
+      "detected_at": "2026-12-29T01:30:53Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0NYGDP5H3GH7KVQCFJ8VYTL4E7",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Spotlight (2015)",
+      "title_en": "Spotlight (2015)",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0QFYVX69Q6613JLYJCXTX17CK4",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Scott Turow's Innocent",
+      "title_en": "Scott Turow's Innocent",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0Q7FZCFIDOI0UY892C689FM1RQ",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Judge",
+      "title_en": "The Judge",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0FO2OYLE3QXHY2I6B29D89K2JX",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "R.I.P.D.",
+      "title_en": "R.I.P.D.",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0OFI6WC2YRKAWEO71YOCFW9XB7",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Bishop's Wife (1947)",
+      "title_en": "The Bishop's Wife (1947)",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0SKP193FZJGMMWM136MM9KF1HS",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Holiday Inn",
+      "title_en": "Holiday Inn",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0PYX87AYNPTI9EH40BBFF2MNX7",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Contact",
+      "title_en": "Contact",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0O2PU0BVKQRW5UWQP770AG0SC1",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "عائلة ستون",
+      "title_en": "The Family Stone",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0KZW2BP6WVL2TJYO5ORHRHK6UA",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "سيد وسيدة سميث",
+      "title_en": "Mr. & Mrs. Smith",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0F70VR2JYNB5ZNX1TGMBW96PP6",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "A Very Harold & Kumar Christmas",
+      "title_en": "A Very Harold & Kumar Christmas",
+      "detected_at": "2026-12-29T01:30:41Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0K6G3AXED8BAGUNH5YHLXUQNZA",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Mean One",
+      "title_en": "The Mean One",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0M9D00RILWJS06NHIH0BRYV53A",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Antisocial 2",
+      "title_en": "Antisocial 2",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0QI30XTASZ3NWJ0QZAP2L47TH7",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "(The Mist) الضباب",
+      "title_en": "The Mist",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0KPH2JR4ED41HPWTZ79WMDBJ00",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Tyler Perry's A Madea Christmas",
+      "title_en": "Tyler Perry's A Madea Christmas",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0Q4GQGMKIDMSPQI5QSIFJN4DCT",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Dark Nature",
+      "title_en": "Dark Nature",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0MOWOM8JKU21DFQ2XVHPHKFTWN",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "عطلة أفضل رجل",
+      "title_en": "The Best Man Holiday",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0QV7JGMMWTD5E67SJ4XPWGNKN5",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Blade Runner 2049",
+      "title_en": "Blade Runner 2049",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0T61BQE48FFLUFNH219RXIT76X",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "\"ريد\"",
+      "title_en": "Red",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0LTBAJRSWNJZ531KWNQW8GD5R2",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Nativity Story",
+      "title_en": "The Nativity Story",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0PL3TBWGS3SV17YXUI0ZK16E89",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "قطار فائق السرعة",
+      "title_en": "Bullet Train",
+      "detected_at": "2026-12-29T01:27:34Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0R9ZBGVGZZOJA5V9NJKY8CCEG8",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Fatman",
+      "title_en": "Fatman",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0LUSPO7CRMNGACJONCVX0A6PD0",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Elf",
+      "title_en": "Elf",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0MF61AD5VLHKAVUWKCEOHVMUJH",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Snake King",
+      "title_en": "Snake King",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0H384IPHTFAMBLK3QNER0KGNIN",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Saint Nicholas: The Real Story",
+      "title_en": "Saint Nicholas: The Real Story",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0MXU6SREQ48U02XLNNV1EJRBZH",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "A Christmas Carol (1999)",
+      "title_en": "A Christmas Carol (1999)",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0FFJSDM4A8JQSLQESXRGT8SW8A",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "كازينو",
+      "title_en": "Casino",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0LTQ8DGDU40Z1T8G3MNLMC7XEB",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Warm Bodies",
+      "title_en": "Warm Bodies",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0OWK030P5U4BNJXEGGDODG4908",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Blade Runner: The Final Cut",
+      "title_en": "Blade Runner: The Final Cut",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0QX0P3ZM596JCYJY9I870O0K5D",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "اجمالي الاستدعاءات",
+      "title_en": "Total Recall",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0S3N82T8ORLIJITKFZXYLO5W5R",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Messengers 2: The Scarecrow",
+      "title_en": "Messengers 2: The Scarecrow",
+      "detected_at": "2026-12-29T01:27:26Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0I2GB1LK75O5X6BYQJR0HF8V7C",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Exposed",
+      "title_en": "Exposed",
+      "detected_at": "2026-12-29T01:26:12Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0T0W5IBN2BBDVHNONZV7O56801",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "ذنبي: لندن",
+      "title_en": "My Fault: London",
+      "detected_at": "2026-12-29T01:26:12Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0IXACW49VZL4VHX1T8GEHAW67J",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "مغامرة حتى الموت",
+      "title_en": "Ride or Die",
+      "detected_at": "2026-12-29T01:26:12Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0RTZ57DQ6PBHH29UN5JS7U7CW4",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "\"جاك ريتشر\"",
+      "title_en": "Reacher",
+      "detected_at": "2026-12-29T01:26:12Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0P7VLMDGM61LAKM6GOAV7KOTME",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Mr. Church",
+      "title_en": "Mr. Church",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0RNA7FGRLKHSV1BNM01TY8Q33T",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "ريد وان",
+      "title_en": "Red One",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0IOUNDSASQP5OOA6V7DEXDE1ZG",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "قفص العصافير",
+      "title_en": "The Birdcage",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0JP3ZH3F8FX69LXQFI1Z9GFLAR",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "A Princess for Christmas",
+      "title_en": "A Princess for Christmas",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0GUTM1DG5ENOZ5GEGVXY5T3UGF",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Saving Santa",
+      "title_en": "Saving Santa",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0Q3B0YH9FW043JO7C9V33HN15U",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Sharpshooter",
+      "title_en": "Sharpshooter",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0IT5QD04WG06AKTABIYKVOTHYM",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "المرحلة السرّية",
+      "title_en": "Secret Level",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0FBEIZN0MLWK9EKZBZIM1SN1G6",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Valerian and the City of a Thousand Planets",
+      "title_en": "Valerian and the City of a Thousand Planets",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0PSQZFAAEEHJWNCMP787GHHEZT",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Uglydolls",
+      "title_en": "Uglydolls",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0F62H1VFP3U3ZB4DUFWO25YH3H",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Borderline",
+      "title_en": "Borderline",
+      "detected_at": "2026-12-29T01:26:06Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0PNRI6RQY7CIO04HACV89WK5I3",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "مدرسة ماكستون هول - العالم يحول بيننا",
+      "title_en": "Maxton Hall - The World Between Us",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0FB30KLBA6GHCVAVNIAG8ETES3",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Christmas with The Chosen: Holy Night",
+      "title_en": "Christmas with The Chosen: Holy Night",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0ONGKHWBI6Y2CABWUR56DP08PM",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "جاك راين\" لـ\"توم كلانسي",
+      "title_en": "Tom Clancy's Jack Ryan",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0HAQAA7JM43QWX0H6GUD3IOF70",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "Fallout",
+      "title_en": "Fallout",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0HRQ67NQZWBZNAJCML7WX8VXYY",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "كاندي كاين لاين",
+      "title_en": "Candy Cane Lane",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0ILGJ4D4ZYPGJCCG2VNGX3LCR3",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "فندق ترانسيلفانيا 4: ترنسفرمانية",
+      "title_en": "Hotel Transylvania: Transformania",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0K677J96WQ96K6UY6BL15O70CO",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "\"المنيع\"",
+      "title_en": "Invincible",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0KAW4T6OOSAPQJVCFDCOXNLGJU",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "صيف نشر ذراعيه",
+      "title_en": "The Summer I Turned Pretty",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G09O3U0SEXYXD3GGQIDZEH32I",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "الأحمر والأبيض والأزرق الملكي",
+      "title_en": "Red, White & Royal Blue",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0R1A5E1U5RQIVRS5DBFC0JWO3J",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Perks Of Being A Wallflower",
+      "title_en": "The Perks Of Being A Wallflower",
+      "detected_at": "2026-12-29T01:25:57Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0OF2Q5O4WDYD1XKASA1PKTPOY3",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Belly",
+      "title_en": "Belly",
+      "detected_at": "2026-12-29T01:25:20Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0J68VQUO8T0HFASEI6USLAATND",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "A Christmas Karen",
+      "title_en": "A Christmas Karen",
+      "detected_at": "2026-12-29T01:25:20Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0RR53QR3GUVQROQW47LU5F3DOB",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "هدية من متجر \"تيفاني\"",
+      "title_en": "Something From Tiffany's",
+      "detected_at": "2026-12-29T01:25:20Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G5R1VKP82GQGD8A6P9P1AGRJ0",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "العدوّ",
+      "title_en": "Samaritan",
+      "detected_at": "2026-12-29T01:25:20Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0TUVXIO58IUNEPNBF8363Z7YGL",
+      "kind": "title",
+      "type": "SERIES",
+      "title_ar": "سيد الخواتم: خواتم السلطة",
+      "title_en": "The Lord of the Rings: The Rings of Power",
+      "detected_at": "2026-12-29T01:25:20Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0QI9S1PVIZDUKSXIVC8BAYOV9H",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "One Special Night",
+      "title_en": "One Special Night",
+      "detected_at": "2026-12-29T01:25:20Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0HKE92W1PWXQ02L3KS5VETBBXG",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Hunt",
+      "title_en": "The Hunt",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0M6KRHU07CPOR0U0X2G46R2EMF",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Son of Bigfoot",
+      "title_en": "Son of Bigfoot",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0L45NDU494JDMTZDNPWKF2SOZB",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Emmet Otter's Jug-Band Christmas",
+      "title_en": "Emmet Otter's Jug-Band Christmas",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0M29TDU6V1Q60B56HEO0BNURRX",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Christmas Cartoons: 14 Christmas Cartoon Classics - 2 Hours of Holiday Favorites",
+      "title_en": "Christmas Cartoons: 14 Christmas Cartoon Classics - 2 Hours of Holiday Favorites",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0T60AQSM51WNO8C2ME0M9HH1A8",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "THE FLIGHT BEFORE CHRISTMAS",
+      "title_en": "THE FLIGHT BEFORE CHRISTMAS",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0MJAY5EV1QL92FXCLXYIEAONBE",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Silent Witness",
+      "title_en": "Silent Witness",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0ND546Z0YKOKIJW1XWW3SZP6TR",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "The Flight Before Christmas",
+      "title_en": "The Flight Before Christmas",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0RIEUO6V5U9285F1X76DBNOYWE",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Alone for Christmas",
+      "title_en": "Alone for Christmas",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G0V1VB8WJKXZ624PK3GDPBODC",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Olympus Has Fallen",
+      "title_en": "Olympus Has Fallen",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0RV4BI63GZW0O2FZ2UK6F2HP33",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Jeff Dunham's Very Special Christmas Special",
+      "title_en": "Jeff Dunham's Very Special Christmas Special",
+      "detected_at": "2026-12-29T01:25:09Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    }
+  ]
+}

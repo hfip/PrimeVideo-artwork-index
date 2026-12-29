@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hfip.github.io/PrimeVideo-artwork-index/schema/title.schema.json",
+  "title": "Prime Video artwork index title record",
+  "description": "Full title record published as data/titles/<id>.json, including seasons and episodes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "title_ar",
+    "title_en",
+    "description_ar",
+    "description_en",
+    "year",
+    "genres",
+    "people",
+    "available",
+    "duration",
+    "season_count",
+    "episode_count",
+    "seasons",
+    "artwork",
+    "primevideo_url",
+    "first_seen",
+    "last_seen",
+    "removed_at"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "gti": { "type": ["string", "null"] },
+    "listing_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "type": { "type": "string", "enum": ["MOVIE", "SERIES", "PROGRAM"] },
+    "title_ar": { "type": "string" },
+    "title_en": { "type": ["string", "null"] },
+    "description_ar": { "type": ["string", "null"] },
+    "description_en": { "type": ["string", "null"] },
+    "year": { "type": ["integer", "null"] },
+    "genres": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/genre" }
+    },
+    "people": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/person" }
+    },
+    "studios": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "rating": { "type": ["string", "null"] },
+    "imdb_score": { "type": ["number", "null"] },
+    "available": { "type": "boolean" },
+    "duration": { "type": ["integer", "null"], "minimum": 0 },
+    "season_count": { "type": "integer", "minimum": 0 },
+    "episode_count": { "type": "integer", "minimum": 0 },
+    "episodes_partial": { "type": "boolean" },
+    "seasons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/season" }
+    },
+    "artwork": { "$ref": "#/$defs/artwork" },
+    "primevideo_url": { "$ref": "#/$defs/httpUrl" },
+    "primevideo_url_en": { "$ref": "#/$defs/nullableHttpUrl" },
+    "release_date_ar": { "type": ["string", "null"] },
+    "release_date_en": { "type": ["string", "null"] },
+    "is_prime": { "type": "boolean" },
+    "first_seen": { "$ref": "#/$defs/nullableDateTime" },
+    "last_seen": { "$ref": "#/$defs/nullableDateTime" },
+    "removed_at": { "$ref": "#/$defs/nullableDateTime" }
+  },
+  "$defs": {
+    "httpUrl": {
+      "type": "string",
+      "pattern": "^https?://.+"
+    },
+    "nullableHttpUrl": {
+      "anyOf": [{ "$ref": "#/$defs/httpUrl" }, { "type": "null" }]
+    },
+    "dateTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})$"
+    },
+    "nullableDateTime": {
+      "anyOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }]
+    },
+    "genre": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title_ar", "title_en"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "title_ar": { "type": ["string", "null"] },
+        "title_en": { "type": ["string", "null"] }
+      }
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name_ar", "name_en", "role"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "name_ar": { "type": ["string", "null"] },
+        "name_en": { "type": ["string", "null"] },
+        "role": {
+          "type": "string",
+          "enum": ["cast", "director", "writer", "presenter", "producer"]
+        }
+      }
+    },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "poster",
+        "logo",
+        "logo_png",
+        "backdrop",
+        "thumbnail",
+        "has_poster",
+        "has_logo",
+        "has_backdrop"
+      ],
+      "properties": {
+        "poster": { "$ref": "#/$defs/nullableHttpUrl" },
+        "poster_ar": { "$ref": "#/$defs/nullableHttpUrl" },
+        "poster_en": { "$ref": "#/$defs/nullableHttpUrl" },
+        "logo": { "$ref": "#/$defs/nullableHttpUrl" },
+        "logo_ar": { "$ref": "#/$defs/nullableHttpUrl" },
+        "logo_en": { "$ref": "#/$defs/nullableHttpUrl" },
+        "logo_png": { "$ref": "#/$defs/nullableHttpUrl" },
+        "backdrop": { "$ref": "#/$defs/nullableHttpUrl" },
+        "backdrop_ar": { "$ref": "#/$defs/nullableHttpUrl" },
+        "backdrop_en": { "$ref": "#/$defs/nullableHttpUrl" },
+        "packshot": { "$ref": "#/$defs/nullableHttpUrl" },
+        "titleshot": { "$ref": "#/$defs/nullableHttpUrl" },
+        "covershot": { "$ref": "#/$defs/nullableHttpUrl" },
+        "heroshot": { "$ref": "#/$defs/nullableHttpUrl" },
+        "thumbnail": { "$ref": "#/$defs/nullableHttpUrl" },
+        "has_poster": { "type": "boolean" },
+        "has_logo": { "type": "boolean" },
+        "has_backdrop": { "type": "boolean" }
+      }
+    },
+    "season": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "season_number",
+        "title_ar",
+        "title_en",
+        "episode_count",
+        "episodes"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "gti": { "type": ["string", "null"] },
+        "season_number": { "type": "string" },
+        "title_ar": { "type": ["string", "null"] },
+        "title_en": { "type": ["string", "null"] },
+        "episode_count": { "type": ["integer", "null"], "minimum": 0 },
+        "episodes_partial": { "type": "boolean" },
+        "episodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/episode" }
+        }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "show_id",
+        "season_id",
+        "season_number",
+        "number",
+        "title_ar",
+        "title_en",
+        "description_ar",
+        "description_en",
+        "duration",
+        "thumbnail",
+        "available",
+        "url"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "gti": { "type": ["string", "null"] },
+        "show_id": { "type": "string", "minLength": 1 },
+        "season_id": { "type": "string", "minLength": 1 },
+        "season_number": { "type": "string" },
+        "number": { "type": ["integer", "null"] },
+        "title_ar": { "type": "string" },
+        "title_en": { "type": ["string", "null"] },
+        "description_ar": { "type": ["string", "null"] },
+        "description_en": { "type": ["string", "null"] },
+        "duration": { "type": ["integer", "null"], "minimum": 0 },
+        "thumbnail": { "$ref": "#/$defs/nullableHttpUrl" },
+        "available": { "type": "boolean" },
+        "release_date": { "type": ["string", "null"] },
+        "url": { "$ref": "#/$defs/nullableHttpUrl" },
+        "first_seen": { "$ref": "#/$defs/nullableDateTime" }
+      }
+    }
+  }
+}

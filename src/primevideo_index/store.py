@@ -1,0 +1,556 @@
+from __future__ import annotations
+
+import gzip
+import json
+import shutil
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from primevideo_index.artwork import artwork_complete
+from primevideo_index.config import SQLITE_RELEASE_URL
+from primevideo_index.feed import write_feed
+from primevideo_index.state import compact_state, content_fingerprint, utc_now
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS titles (
+  id TEXT PRIMARY KEY,
+  gti TEXT,
+  type TEXT NOT NULL,
+  title_ar TEXT,
+  title_en TEXT,
+  description_ar TEXT,
+  description_en TEXT,
+  year INTEGER,
+  rating TEXT,
+  imdb_score REAL,
+  available INTEGER,
+  duration INTEGER,
+  season_count INTEGER,
+  episode_count INTEGER,
+  episodes_partial INTEGER,
+  primevideo_url TEXT,
+  first_seen TEXT,
+  last_seen TEXT,
+  removed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS seasons (
+  id TEXT PRIMARY KEY,
+  title_id TEXT NOT NULL,
+  gti TEXT,
+  season_number TEXT,
+  title_ar TEXT,
+  title_en TEXT,
+  episode_count INTEGER,
+  episodes_partial INTEGER,
+  FOREIGN KEY(title_id) REFERENCES titles(id)
+);
+CREATE TABLE IF NOT EXISTS episodes (
+  id TEXT PRIMARY KEY,
+  title_id TEXT NOT NULL,
+  season_id TEXT,
+  season_number TEXT,
+  episode_number INTEGER,
+  title_ar TEXT,
+  title_en TEXT,
+  description_ar TEXT,
+  description_en TEXT,
+  duration INTEGER,
+  thumbnail TEXT,
+  available INTEGER,
+  url TEXT,
+  release_date TEXT,
+  first_seen TEXT,
+  FOREIGN KEY(title_id) REFERENCES titles(id)
+);
+CREATE TABLE IF NOT EXISTS artwork (
+  title_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  url TEXT,
+  PRIMARY KEY (title_id, kind)
+);
+CREATE TABLE IF NOT EXISTS genres (
+  title_id TEXT NOT NULL,
+  genre_id TEXT,
+  title_ar TEXT,
+  title_en TEXT
+);
+CREATE TABLE IF NOT EXISTS people (
+  title_id TEXT NOT NULL,
+  person_id TEXT,
+  name_ar TEXT,
+  name_en TEXT,
+  role TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_titles_type ON titles(type);
+CREATE INDEX IF NOT EXISTS idx_episodes_title ON episodes(title_id);
+CREATE INDEX IF NOT EXISTS idx_seasons_title ON seasons(title_id);
+"""
+
+ARTWORK_KINDS = (
+    "poster",
+    "poster_ar",
+    "poster_en",
+    "logo",
+    "logo_ar",
+    "logo_en",
+    "logo_png",
+    "backdrop",
+    "backdrop_ar",
+    "backdrop_en",
+    "packshot",
+    "titleshot",
+    "covershot",
+    "heroshot",
+    "thumbnail",
+)
+
+
+def write_json(path: Path, payload: Any, *, compact: bool = False) -> bool:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if compact:
+        text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
+    else:
+        text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    if path.exists():
+        try:
+            if path.read_text(encoding="utf-8") == text:
+                return False
+        except OSError:
+            pass
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def catalog_entry(title: dict[str, Any], recent_ids: set[str] | None = None) -> dict[str, Any]:
+    art = title.get("artwork") or {}
+    recent_ids = recent_ids or set()
+    genres = [g.get("title_ar") or g.get("title_en") for g in title.get("genres") or [] if g]
+    return {
+        "id": title.get("id"),
+        "gti": title.get("gti"),
+        "type": title.get("type"),
+        "type_ar": {"MOVIE": "فيلم", "SERIES": "مسلسل", "PROGRAM": "برنامج"}.get(
+            title.get("type"), title.get("type")
+        ),
+        "title_ar": title.get("title_ar"),
+        "title_en": title.get("title_en"),
+        "year": title.get("year"),
+        "genres": genres,
+        "rating": title.get("rating"),
+        "imdb_score": title.get("imdb_score"),
+        "available": bool(title.get("available", True)),
+        "poster": art.get("poster"),
+        "poster_fallback": next(
+            (
+                url
+                for url in (
+                    art.get("packshot"),
+                    art.get("poster_en"),
+                    art.get("titleshot"),
+                    art.get("heroshot"),
+                    art.get("backdrop"),
+                )
+                if url and url != art.get("poster")
+            ),
+            art.get("poster"),
+        ),
+        "logo": art.get("logo"),
+        "logo_png": art.get("logo_png") or art.get("logo"),
+        "logo_fallback": art.get("logo_en") or art.get("logo_ar"),
+        "backdrop": art.get("backdrop"),
+        "backdrop_fallback": art.get("heroshot") or art.get("backdrop_en") or art.get("covershot"),
+        "has_poster": bool(art.get("poster")),
+        "has_logo": bool(art.get("logo")),
+        "has_backdrop": bool(art.get("backdrop")),
+        "artwork_complete": artwork_complete(art),
+        "season_count": title.get("season_count") or 0,
+        "episode_count": title.get("episode_count") or 0,
+        "episodes_partial": bool(title.get("episodes_partial")),
+        "duration": title.get("duration"),
+        "primevideo_url": title.get("primevideo_url"),
+        "first_seen": title.get("first_seen"),
+        "recent": str(title.get("id") or "") in recent_ids,
+    }
+
+
+def build_stats(titles: list[dict[str, Any]], *, generated_at: str, region: str | None = None) -> dict[str, Any]:
+    available = [t for t in titles if t.get("available", True)]
+    posters = sum(1 for t in titles if (t.get("artwork") or {}).get("poster") or t.get("poster"))
+    logos = sum(1 for t in titles if (t.get("artwork") or {}).get("logo") or t.get("logo"))
+    backdrops = sum(1 for t in titles if (t.get("artwork") or {}).get("backdrop") or t.get("backdrop"))
+    total = len(titles)
+    episodes = sum(int(t.get("episode_count") or 0) for t in titles)
+
+    def pct(part: int) -> float:
+        return round((part / total) * 100, 1) if total else 0.0
+
+    return {
+        "generated_at": generated_at,
+        "last_updated": generated_at,
+        "total_titles": total,
+        "available_titles": len(available),
+        "unavailable_titles": total - len(available),
+        "movies": sum(1 for t in titles if t.get("type") == "MOVIE"),
+        "series": sum(1 for t in titles if t.get("type") == "SERIES"),
+        "programs": sum(1 for t in titles if t.get("type") == "PROGRAM"),
+        "episodes": episodes,
+        "poster_coverage": posters,
+        "logo_coverage": logos,
+        "backdrop_coverage": backdrops,
+        "poster_coverage_pct": pct(posters),
+        "logo_coverage_pct": pct(logos),
+        "backdrop_coverage_pct": pct(backdrops),
+        "observed_region": region,
+    }
+
+
+def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        path.unlink()
+    conn = sqlite3.connect(path)
+    try:
+        conn.executescript(SCHEMA)
+        for title in titles:
+            art = title.get("artwork") or {}
+            conn.execute(
+                """
+                INSERT INTO titles (
+                  id, gti, type, title_ar, title_en, description_ar, description_en, year,
+                  rating, imdb_score, available, duration, season_count, episode_count,
+                  episodes_partial, primevideo_url, first_seen, last_seen, removed_at
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
+                (
+                    title.get("id"),
+                    title.get("gti"),
+                    title.get("type"),
+                    title.get("title_ar"),
+                    title.get("title_en"),
+                    title.get("description_ar"),
+                    title.get("description_en"),
+                    title.get("year"),
+                    title.get("rating"),
+                    title.get("imdb_score"),
+                    int(bool(title.get("available", True))),
+                    title.get("duration"),
+                    title.get("season_count") or 0,
+                    title.get("episode_count") or 0,
+                    int(bool(title.get("episodes_partial"))),
+                    title.get("primevideo_url"),
+                    title.get("first_seen"),
+                    title.get("last_seen"),
+                    title.get("removed_at"),
+                ),
+            )
+            for kind in ARTWORK_KINDS:
+                url = art.get(kind)
+                if url:
+                    conn.execute(
+                        "INSERT INTO artwork(title_id, kind, url) VALUES (?,?,?)",
+                        (title.get("id"), kind, url),
+                    )
+            for genre in title.get("genres") or []:
+                conn.execute(
+                    "INSERT INTO genres(title_id, genre_id, title_ar, title_en) VALUES (?,?,?,?)",
+                    (title.get("id"), genre.get("id"), genre.get("title_ar"), genre.get("title_en")),
+                )
+            for person in title.get("people") or []:
+                conn.execute(
+                    "INSERT INTO people(title_id, person_id, name_ar, name_en, role) VALUES (?,?,?,?,?)",
+                    (
+                        title.get("id"),
+                        person.get("id"),
+                        person.get("name_ar"),
+                        person.get("name_en"),
+                        person.get("role"),
+                    ),
+                )
+            for season in title.get("seasons") or []:
+                conn.execute(
+                    """
+                    INSERT INTO seasons(
+                      id, title_id, gti, season_number, title_ar, title_en, episode_count, episodes_partial
+                    ) VALUES (?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        season.get("id"),
+                        title.get("id"),
+                        season.get("gti"),
+                        season.get("season_number"),
+                        season.get("title_ar"),
+                        season.get("title_en"),
+                        season.get("episode_count") or len(season.get("episodes") or []),
+                        int(bool(season.get("episodes_partial"))),
+                    ),
+                )
+                for episode in season.get("episodes") or []:
+                    conn.execute(
+                        """
+                        INSERT OR REPLACE INTO episodes(
+                          id, title_id, season_id, season_number, episode_number, title_ar, title_en,
+                          description_ar, description_en, duration, thumbnail, available, url,
+                          release_date, first_seen
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                        """,
+                        (
+                            episode.get("id"),
+                            title.get("id"),
+                            season.get("id"),
+                            episode.get("season_number") or season.get("season_number"),
+                            episode.get("number"),
+                            episode.get("title_ar"),
+                            episode.get("title_en"),
+                            episode.get("description_ar"),
+                            episode.get("description_en"),
+                            episode.get("duration"),
+                            episode.get("thumbnail"),
+                            int(bool(episode.get("available", True))),
+                            episode.get("url"),
+                            episode.get("release_date"),
+                            episode.get("first_seen"),
+                        ),
+                    )
+        conn.commit()
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    finally:
+        conn.close()
+    vacuum = sqlite3.connect(path)
+    try:
+        vacuum.execute("VACUUM")
+        vacuum.commit()
+    finally:
+        vacuum.close()
+
+
+def gzip_file(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with source.open("rb") as src, destination.open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as dst:
+            shutil.copyfileobj(src, dst)
+
+
+def render_llms_txt(stats: dict[str, Any] | None = None) -> str:
+    stats = stats or {}
+    return f"""# Prime Video Arabic & English Metadata Index
+
+> Open dataset of Prime Video movies, series, and programs: bilingual metadata, official artwork reference URLs, seasons, and episodes.
+> Sources: public Prime Video HTML pages and embedded hydration JSON. robots.txt is honored. `/api` and `/search` are not requested.
+
+Project: https://github.com/hfip/PrimeVideo-artwork-index
+Dashboard: https://hfip.github.io/PrimeVideo-artwork-index/
+Agent guide: AGENTS.md
+License: MIT for code. Metadata and artwork remain with their owners.
+
+## What this dataset is for
+
+Use it to:
+- Look up poster, logo, and backdrop reference URLs
+- Search Arabic and English titles and genres
+- Match a local library by Prime Video compact id or GTI
+- Track newly added titles, seasons, episodes, and removals
+
+This project stores publicly accessible metadata and reference URLs only. It does not host, mirror, distribute, or provide access to video streams, audio files, DRM content, or image binaries.
+
+## Files
+
+Canonical generated JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: catalog, stats, recent updates, and per-title JSON. The gzipped SQLite database is generated locally and published as a GitHub Release asset, not committed.
+
+| File | Purpose |
+| --- | --- |
+| `data/catalog.json` | Lightweight title index for search and filters |
+| `data/recent.json` | Newly added titles, seasons, episodes, and removals |
+| `data/stats.json` | Counts by type, artwork coverage, last updated |
+| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
+| `{SQLITE_RELEASE_URL}` | Gzipped normalized SQLite database |
+| `docs/feed.xml` | Atom feed of new titles and episodes |
+| `data/titles/<id>.json` | Full title record with seasons and episodes |
+| `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, and title records |
+
+Current snapshot: {stats.get("total_titles", 0)} titles, {stats.get("episodes", 0)} episodes, last updated {stats.get("last_updated") or "n/a"}. Observed storefront region: {stats.get("observed_region") or "n/a"}.
+
+## JSON Schema
+
+Consumers can validate downloaded files against the published schemas:
+
+- Catalog: https://hfip.github.io/PrimeVideo-artwork-index/schema/catalog.schema.json
+- Stats: https://hfip.github.io/PrimeVideo-artwork-index/schema/stats.schema.json
+- Recent updates: https://hfip.github.io/PrimeVideo-artwork-index/schema/recent.schema.json
+- Title records: https://hfip.github.io/PrimeVideo-artwork-index/schema/title.schema.json
+
+The indexer validates exported JSON with `python -m primevideo_index --mode validate` before a daily run commits data.
+
+## catalog.json schema
+
+```json
+{{
+  "generated_at": "ISO-8601",
+  "count": 0,
+  "titles": [
+    {{
+      "id": "0M1QP2ZSCW1HZOHASFENK2P9ZM",
+      "type": "MOVIE",
+      "title_ar": "<Arabic title>",
+      "title_en": "Example Movie Title",
+      "year": 2026,
+      "poster": "https://m.media-amazon.com/images/S/pv-target-images/...",
+      "logo_png": "https://m.media-amazon.com/images/S/pv-target-images/....png",
+      "backdrop": "https://m.media-amazon.com/images/S/pv-target-images/..."
+    }}
+  ]
+}}
+```
+
+Artwork URLs are official Amazon CDN references as published on public Prime Video pages. Image binaries are not stored.
+
+## SQLite
+
+Download the gzipped database from the rolling release, then decompress it:
+
+```bash
+curl -L -o primevideo.sqlite.gz {SQLITE_RELEASE_URL}
+gunzip -k primevideo.sqlite.gz
+```
+
+Local indexer runs still write `data/primevideo.sqlite.gz`. That file is gitignored.
+
+```sql
+SELECT title_ar, title_en, year, type, primevideo_url
+FROM titles
+WHERE type = 'SERIES' AND available = 1
+ORDER BY year DESC;
+```
+
+```sql
+SELECT t.title_ar, a.kind, a.url
+FROM titles t
+JOIN artwork a ON a.title_id = t.id
+WHERE t.id = '0M1QP2ZSCW1HZOHASFENK2P9ZM';
+```
+
+```sql
+SELECT season_number, episode_number, title_ar, url
+FROM episodes
+WHERE title_id = '0M1QP2ZSCW1HZOHASFENK2P9ZM' AND available = 1
+ORDER BY season_number, episode_number;
+```
+
+Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`.
+
+## Usage notes for media apps
+
+- Prefer `poster`, `logo_png`, and `backdrop` from `catalog.json`; they are already direct high-res URLs.
+- Match libraries by compact `id` first, then by `gti`, then by normalized title + year.
+- Re-fetch `stats.json` or `recent.json` to detect catalog changes.
+- Subscribe to `docs/feed.xml` for new titles and episodes.
+- Episode rows come from public detail HTML. When a season declares more episodes than the page includes, `episodes_partial` is true.
+- AI coding agents should read `AGENTS.md` for exact schemas, matching rules, and edit guardrails.
+
+## Scanner
+
+```bash
+python -m primevideo_index --mode smoke
+python -m primevideo_index --mode backfill --max-titles 40 --with-episodes
+python -m primevideo_index --mode daily
+python -m primevideo_index --mode validate
+```
+
+## Disclaimer
+
+This project is an independent, unofficial open-source metadata indexing tool and is not affiliated with, endorsed by, or sponsored by any streaming platform or media network.
+
+It stores publicly accessible metadata and reference URLs only. It does not host, mirror, distribute, or provide access to any video streams, audio files, DRM content, or image binaries.
+
+All titles, descriptions, trademarks, and artwork remain the exclusive property of their respective copyright and trademark owners.
+
+Code is released under the MIT license. Any takedown or removal requests will be honored promptly.
+"""
+
+
+def export_outputs(
+    *,
+    data_dir: Path,
+    docs_data_dir: Path,
+    root: Path,
+    titles: list[dict[str, Any]],
+    state: dict[str, Any],
+) -> dict[str, Any]:
+    generated_at = utc_now()
+    recent_items = list(state.get("recent") or [])
+    recent_ids = {str(item["id"]) for item in recent_items if item.get("kind") == "title" and item.get("id")}
+    catalog_titles = [catalog_entry(title, recent_ids) for title in titles]
+    catalog_titles.sort(key=lambda item: ((item.get("title_ar") or ""), str(item.get("id") or "")))
+    stats = build_stats(
+        titles,
+        generated_at=generated_at,
+        region=state.get("observed_region"),
+    )
+    fingerprint = content_fingerprint(titles)
+    state["fingerprint"] = fingerprint
+    state["updated_at"] = generated_at
+
+    catalog = {"generated_at": generated_at, "count": len(catalog_titles), "titles": catalog_titles}
+    recent = {"generated_at": generated_at, "count": len(recent_items), "items": recent_items}
+
+    data_dir.mkdir(parents=True, exist_ok=True)
+    docs_data_dir.mkdir(parents=True, exist_ok=True)
+    titles_dir = data_dir / "titles"
+    docs_titles_dir = docs_data_dir / "titles"
+    titles_dir.mkdir(parents=True, exist_ok=True)
+    docs_titles_dir.mkdir(parents=True, exist_ok=True)
+
+    write_json(data_dir / "catalog.json", catalog, compact=True)
+    write_json(data_dir / "recent.json", recent)
+    write_json(data_dir / "stats.json", stats)
+    compacted = compact_state(state)
+    state.clear()
+    state.update(compacted)
+    (data_dir / "state.json").write_text(
+        json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+    write_sqlite(data_dir / "primevideo.sqlite", titles)
+
+    for title in titles:
+        write_json(titles_dir / f"{title['id']}.json", title, compact=True)
+
+    llms = render_llms_txt(stats)
+    llms_path = root / "llms.txt"
+    docs_llms_path = root / "docs" / "llms.txt"
+    if not llms_path.exists() or llms_path.read_text(encoding="utf-8") != llms:
+        llms_path.write_text(llms, encoding="utf-8")
+    docs_llms_path.parent.mkdir(parents=True, exist_ok=True)
+    if not docs_llms_path.exists() or docs_llms_path.read_text(encoding="utf-8") != llms:
+        docs_llms_path.write_text(llms, encoding="utf-8")
+
+    for name in ("catalog.json", "recent.json", "stats.json"):
+        shutil.copy2(data_dir / name, docs_data_dir / name)
+    gzip_file(data_dir / "primevideo.sqlite", data_dir / "primevideo.sqlite.gz")
+    write_feed(
+        root / "docs" / "feed.xml",
+        titles=titles,
+        recent_items=recent_items,
+        generated_at=generated_at,
+    )
+    for stale in ("state.json", "primevideo.sqlite", "primevideo.sqlite.gz"):
+        stale_path = docs_data_dir / stale
+        if stale_path.exists():
+            stale_path.unlink()
+    for path in titles_dir.glob("*.json"):
+        dest = docs_titles_dir / path.name
+        if dest.exists() and dest.read_bytes() == path.read_bytes():
+            continue
+        shutil.copy2(path, dest)
+
+    schema_dir = root / "schema"
+    docs_schema_dir = root / "docs" / "schema"
+    if schema_dir.exists():
+        docs_schema_dir.mkdir(parents=True, exist_ok=True)
+        for path in schema_dir.glob("*.schema.json"):
+            dest = docs_schema_dir / path.name
+            if dest.exists() and dest.read_bytes() == path.read_bytes():
+                continue
+            shutil.copy2(path, dest)
+
+    return {"stats": stats, "fingerprint": fingerprint, "generated_at": generated_at}
