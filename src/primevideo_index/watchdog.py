@@ -17,6 +17,7 @@ ISSUE_TITLE = "Index health alert"
 STALE_AFTER_HOURS = 48.0
 STALE_COMMENT_AFTER_HOURS = 24.0
 WORKFLOW_FILE = "update-index.yml"
+BACKFILL_WORKFLOW_FILE = "seed-backfill.yml"
 
 GhRunner = Callable[..., subprocess.CompletedProcess[str]]
 
@@ -85,10 +86,14 @@ def actions_page_url(repository: str, server_url: str = "https://github.com") ->
 def latest_successful_updated_at(runs: Sequence[Mapping[str, Any]] | None) -> str | None:
     if not runs:
         return None
-    value = runs[0].get("updatedAt") or runs[0].get("updated_at")
-    if not value:
+    stamps = []
+    for run in runs:
+        value = run.get("updatedAt") or run.get("updated_at")
+        if value:
+            stamps.append(str(value))
+    if not stamps:
         return None
-    return str(value)
+    return max(stamps)
 
 
 def stale_issue_body(
@@ -256,7 +261,24 @@ def list_successful_runs(runner: GhRunner = default_gh_runner) -> list[dict[str,
         "updatedAt",
     )
     payload = json.loads(listed.stdout or "[]")
-    return payload if isinstance(payload, list) else []
+    runs = payload if isinstance(payload, list) else []
+    backfill = _gh(
+        runner,
+        "run",
+        "list",
+        "--workflow",
+        BACKFILL_WORKFLOW_FILE,
+        "--status",
+        "success",
+        "--limit",
+        "1",
+        "--json",
+        "updatedAt",
+    )
+    extra = json.loads(backfill.stdout or "[]")
+    if isinstance(extra, list):
+        runs.extend(extra)
+    return runs
 
 
 def apply_watchdog_result(

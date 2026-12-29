@@ -232,13 +232,35 @@ jobs:
 
       - name: Merge shards and export
         run: |
-          cp artifacts/prepared-state/state.json data/state.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          main = json.loads(Path("data/state.json").read_text(encoding="utf-8"))
+          prepared_path = Path("artifacts/prepared-state/state.json")
+          prepared = json.loads(prepared_path.read_text(encoding="utf-8")) if prepared_path.exists() else {}
+          pending = list(dict.fromkeys([*(prepared.get("pending_index_ids") or []), *(main.get("pending_index_ids") or [])]))
+          main["pending_index_ids"] = pending
+          for key in ("seed_source", "seed_ids", "seed_results"):
+              if prepared.get(key) and not main.get(key):
+                  main[key] = prepared[key]
+          Path("data/state.json").write_text(json.dumps(main, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+          PY
           mkdir -p shard-input
-          for dir in artifacts/shard-*; do
-            if [ -d "$dir" ]; then
-              cp -a "$dir" "shard-input/$(basename "$dir")"
-            fi
-          done
+          python - <<'PY'
+          import re, shutil
+          from pathlib import Path
+          latest = {}
+          for path in Path("artifacts").glob("shard-*"):
+              match = re.fullmatch(r"shard-(\d+)(?:-(\d+))?", path.name)
+              if not match or not path.is_dir():
+                  continue
+              shard = int(match.group(1))
+              chunk = int(match.group(2) or 0)
+              if shard not in latest or chunk >= latest[shard][0]:
+                  latest[shard] = (chunk, path)
+          for _shard, (_chunk, path) in latest.items():
+              shutil.copytree(path, Path("shard-input") / path.name, dirs_exist_ok=True)
+          PY
           python -m primevideo_index --mode merge-shards --shard-input shard-input --json
 
       - name: Validate exported index
@@ -318,19 +340,36 @@ jobs:
             echo "Missing prepared-state artifact on run ${{ github.event.inputs.salvage_run_id }}"
             exit 1
           fi
-          cp artifacts/prepared-state/state.json data/state.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          main = json.loads(Path("data/state.json").read_text(encoding="utf-8"))
+          prepared = json.loads(Path("artifacts/prepared-state/state.json").read_text(encoding="utf-8"))
+          pending = list(dict.fromkeys([*(prepared.get("pending_index_ids") or []), *(main.get("pending_index_ids") or [])]))
+          main["pending_index_ids"] = pending
+          for key in ("seed_source", "seed_ids", "seed_results"):
+              if prepared.get(key) and not main.get(key):
+                  main[key] = prepared[key]
+          Path("data/state.json").write_text(json.dumps(main, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+          PY
           mkdir -p shard-input
-          found=0
-          for dir in artifacts/shard-*; do
-            if [ -d "$dir" ]; then
-              cp -a "$dir" "shard-input/$(basename "$dir")"
-              found=1
-            fi
-          done
-          if [ "$found" -eq 0 ]; then
-            echo "No shard artifacts found on run ${{ github.event.inputs.salvage_run_id }}"
-            exit 1
-          fi
+          python - <<'PY'
+          import re, shutil
+          from pathlib import Path
+          latest = {}
+          for path in Path("artifacts").glob("shard-*"):
+              match = re.fullmatch(r"shard-(\d+)(?:-(\d+))?", path.name)
+              if not match or not path.is_dir():
+                  continue
+              shard = int(match.group(1))
+              chunk = int(match.group(2) or 0)
+              if shard not in latest or chunk >= latest[shard][0]:
+                  latest[shard] = (chunk, path)
+          if not latest:
+              raise SystemExit("No shard artifacts found")
+          for _shard, (_chunk, path) in latest.items():
+              shutil.copytree(path, Path("shard-input") / path.name, dirs_exist_ok=True)
+          PY
           python -m primevideo_index --mode merge-shards --shard-input shard-input --json
 
       - name: Validate exported index

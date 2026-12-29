@@ -42,7 +42,7 @@ jobs:
                   "--state",
                   "open",
                   "--json",
-                  "number,author,headRefOid,isDraft,baseRefName",
+                  "number,author,headRefOid,isDraft,baseRefName,isCrossRepository",
               ],
               text=True,
           )
@@ -63,8 +63,11 @@ jobs:
               if pr.get("isDraft"):
                   print(f"Skipping draft PR #{number}.")
                   continue
-              if author not in allowed_authors and not author.endswith("[bot]"):
-                  print(f"Skipping PR #{number} from {author}; auto-merge is limited to the owner and bots.")
+              if pr.get("isCrossRepository"):
+                  print(f"Skipping PR #{number}; head repository is not {repo}.")
+                  continue
+              if author not in allowed_authors:
+                  print(f"Skipping PR #{number} from {author}; auto-merge is limited to the owner and approved bots.")
                   continue
               subprocess.check_call(
                   [

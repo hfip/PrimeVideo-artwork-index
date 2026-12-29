@@ -99,7 +99,7 @@ def listing_url_key(url: str) -> str:
 
 
 def compact_state(state: dict[str, Any]) -> dict[str, Any]:
-    compacted = dict(state)
+    compacted = {key: value for key, value in state.items() if not str(key).startswith("_")}
     compacted["listing_ids"] = sorted({str(x) for x in state.get("listing_ids") or []})
     compacted["pending_index_ids"] = [str(x) for x in state.get("pending_index_ids") or []]
     compacted["resolved_ids"] = {

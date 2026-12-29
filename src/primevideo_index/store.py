@@ -11,6 +11,7 @@ from primevideo_index.artwork import artwork_complete
 from primevideo_index.config import SQLITE_RELEASE_URL
 from primevideo_index.feed import write_feed
 from primevideo_index.state import compact_state, content_fingerprint, utc_now
+from primevideo_index.textutil import strip_wrapping_quotes
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS titles (
@@ -85,6 +86,8 @@ CREATE TABLE IF NOT EXISTS people (
 CREATE INDEX IF NOT EXISTS idx_titles_type ON titles(type);
 CREATE INDEX IF NOT EXISTS idx_episodes_title ON episodes(title_id);
 CREATE INDEX IF NOT EXISTS idx_seasons_title ON seasons(title_id);
+CREATE INDEX IF NOT EXISTS idx_genres_title ON genres(title_id);
+CREATE INDEX IF NOT EXISTS idx_people_title ON people(title_id);
 """
 
 ARTWORK_KINDS = (
@@ -477,6 +480,11 @@ def export_outputs(
     state: dict[str, Any],
 ) -> dict[str, Any]:
     generated_at = utc_now()
+    for title in titles:
+        if title.get("title_ar"):
+            title["title_ar"] = strip_wrapping_quotes(title.get("title_ar"))
+        if title.get("title_en"):
+            title["title_en"] = strip_wrapping_quotes(title.get("title_en"))
     recent_items = list(state.get("recent") or [])
     recent_ids = {str(item["id"]) for item in recent_items if item.get("kind") == "title" and item.get("id")}
     catalog_titles = [catalog_entry(title, recent_ids) for title in titles]

@@ -1,13 +1,8 @@
 from __future__ import annotations
 
-import re
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
-PV_HASH_RE = re.compile(
-    r"(https://m\.media-amazon\.com/images/S/pv-target-images/[0-9a-f]{64})",
-    re.I,
-)
 
 
 def _image_url(value: Any) -> str | None:
@@ -35,18 +30,6 @@ def normalize_image_url(url: str | None) -> str | None:
 
 def artwork_complete(art: dict[str, Any]) -> bool:
     return bool(art.get("poster") and art.get("logo") and art.get("backdrop"))
-
-
-def _first(*candidates: Any) -> str | None:
-    for candidate in candidates:
-        url = normalize_image_url(candidate if not isinstance(candidate, dict) else candidate)
-        if url:
-            return url
-        if isinstance(candidate, dict):
-            nested = normalize_image_url(candidate)
-            if nested:
-                return nested
-    return None
 
 
 def extract_detail_images(images: dict[str, Any] | None) -> dict[str, str | None]:
@@ -113,7 +96,7 @@ def merge_artwork(
 
     art = {
         "poster": poster,
-        "poster_ar": poster_ar if poster_ar and poster_ar != poster_en else poster_ar,
+        "poster_ar": poster_ar if poster_ar and poster_ar != poster else None,
         "poster_en": poster_en,
         "logo": logo,
         "logo_ar": logo_ar,
@@ -132,8 +115,8 @@ def merge_artwork(
         "has_backdrop": bool(backdrop),
     }
     # Keep language variants only when they differ from the primary URL.
-    if art["poster_ar"] == art["poster"]:
-        art["poster_ar"] = art["poster_ar"]
-    if art["logo_ar"] and art["logo_en"] and art["logo_ar"] == art["logo_en"]:
-        art["logo_ar"] = art["logo_ar"]
+    if art["logo_ar"] and art["logo_ar"] == art["logo"]:
+        art["logo_ar"] = None
+    if art["backdrop_ar"] and art["backdrop_ar"] == art["backdrop"]:
+        art["backdrop_ar"] = None
     return art

@@ -23,3 +23,5 @@ def test_merge_artwork_keeps_language_logo_variants():
     assert art["logo"] == "https://example.test/logo-en.png"
     assert art["logo_en"] == "https://example.test/logo-en.png"
     assert art["has_logo"] is True
+    assert art["poster_ar"] is None
+    assert art["poster_en"] == "https://example.test/poster-en.jpg"
