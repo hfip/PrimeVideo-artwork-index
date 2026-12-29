@@ -260,13 +260,20 @@ def browse_next_url(payload: dict[str, Any], current_url: str) -> str | None:
     return None
 
 
+def _public_detail_id(value: str) -> bool:
+    text = value.strip()
+    if not text or text.startswith("amzn1.") or "/" in text:
+        return False
+    return text.isalnum() and 10 <= len(text) <= 32
+
+
 def extract_related_detail_ids(payload: dict[str, Any]) -> list[str]:
     """Collect related detail ids, season selector ids, and customers-also-watched titles."""
     found: list[str] = []
     seen: set[str] = set()
 
     def add(value: str | None) -> None:
-        if not value or value in seen:
+        if not value or value in seen or not _public_detail_id(value):
             return
         seen.add(value)
         found.append(value)
@@ -276,9 +283,7 @@ def extract_related_detail_ids(payload: dict[str, Any]) -> list[str]:
             for key, value in obj.items():
                 if key in {"url", "seasonLink", "link"} and isinstance(value, str):
                     add(extract_detail_id(value))
-                elif key == "titleID" and isinstance(value, str):
-                    add(value)
-                elif key == "compactGTI" and isinstance(value, str):
+                elif key == "titleID" and isinstance(value, str) and _public_detail_id(value):
                     add(value)
                 else:
                     walk(value)

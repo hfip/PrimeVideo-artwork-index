@@ -87,6 +87,11 @@ def load_state(path: Path) -> dict[str, Any]:
     return state
 
 
+def listing_url_key(url: str) -> str:
+    """Stable short key for a visited listing URL."""
+    return hashlib.sha256(url.encode("utf-8")).hexdigest()[:20]
+
+
 def compact_state(state: dict[str, Any]) -> dict[str, Any]:
     compacted = dict(state)
     compacted["listing_ids"] = sorted({str(x) for x in state.get("listing_ids") or []})
@@ -129,7 +134,12 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
             }
     compacted["listing_artwork"] = artwork
     compacted["pending_listing_urls"] = [str(x) for x in state.get("pending_listing_urls") or []]
-    compacted["visited_listing_urls"] = sorted({str(x) for x in state.get("visited_listing_urls") or []})
+    compacted["visited_listing_urls"] = sorted(
+        {
+            listing_url_key(str(x)) if str(x).startswith("http") else str(x)
+            for x in state.get("visited_listing_urls") or []
+        }
+    )
     compacted["listing_discovery_complete"] = bool(state.get("listing_discovery_complete"))
     compacted["bfs_rounds"] = list(state.get("bfs_rounds") or [])[-40:]
     return compacted

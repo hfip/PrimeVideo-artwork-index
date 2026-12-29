@@ -96,7 +96,7 @@ python -m primevideo_index --mode export
 python -m primevideo_index --mode validate
 ```
 
-Default politeness: `0.35` seconds between requests, 3 workers, retries on HTTP 429 and 5xx. Do not lower `--pause` or raise `--workers` in CI without a clear reason.
+Default politeness: `0.28` seconds between request starts, 4 workers, retries on HTTP 429 and 5xx. Listing-discovered ids are indexed before related-title BFS ids. Do not lower `--pause` below `0.25` or raise `--workers` above 4 in CI without a clear reason.
 
 Environment:
 

@@ -34,6 +34,7 @@ from primevideo_index.hydration import HydrationError, extract_hydration, html_a
 from primevideo_index.metadata import build_title_record, parse_detail_page
 from primevideo_index.robots import RobotsPolicy
 from primevideo_index.state import (
+    listing_url_key,
     StateError,
     clear_gap_attempt,
     content_fingerprint,
@@ -156,6 +157,7 @@ class Indexer:
         minutes = float(getattr(settings, "time_budget_minutes", 0) or 0)
         self._deadline = None if minutes <= 0 else self._run_started + (minutes * 60.0)
         self.time_budget_hit = False
+        self._page_cache: dict[str, str] = {}
         self.marked_unavailable_ids: list[str] = []
         self.observed_region: str | None = None
         self.observed_rating_country: str | None = None
@@ -182,10 +184,15 @@ class Indexer:
         if not self.robots.allowed(url):
             raise PipelineError(f"robots.txt disallows {url}")
         profile = LANGUAGE_PROFILES[language]
+        cached = self._page_cache.get(url)
+        if cached is not None:
+            return cached
         try:
-            return self.client.get_text(url, headers={"Accept-Language": profile["accept_language"]})
+            html = self.client.get_text(url, headers={"Accept-Language": profile["accept_language"]})
         except HttpError as exc:
             raise PipelineError(f"Unable to fetch {url} ({exc.status}).") from exc
+        self._page_cache[url] = html
+        return html
 
     def fetch_payload(self, url: str, *, language: str) -> tuple[dict[str, Any], dict[str, str]]:
         html = self.fetch_html(url, language=language)
@@ -283,6 +290,10 @@ class Indexer:
         pages_fetched = 0
         pending_urls = [str(x) for x in state.get("pending_listing_urls") or []]
         visited = set(str(x) for x in state.get("visited_listing_urls") or [])
+        visited = {
+            item if not item.startswith("http") else listing_url_key(item)
+            for item in visited
+        }
         if full and not pending_urls and not state.get("listing_discovery_complete"):
             pending_urls = self._seed_listing_urls()
         elif not full:
@@ -298,16 +309,17 @@ class Indexer:
             if self.budget_exceeded():
                 break
             url = pending_urls.pop(0)
-            if url in visited:
+            url_key = listing_url_key(url)
+            if url_key in visited or url in visited:
                 continue
             language = self._language_for_url(url)
             try:
                 payload, _attrs = self.fetch_payload(url, language=language)
             except PipelineError as exc:
                 print(f"Skipping listing page {url}: {exc}", flush=True)
-                visited.add(url)
+                visited.add(url_key)
                 continue
-            visited.add(url)
+            visited.add(url_key)
             pages_fetched += 1
             region = listing_region(payload)
             if region:
@@ -360,7 +372,7 @@ class Indexer:
             page_counts[path_key] = page_counts.get(path_key, 0) + 1
             for nxt in next_urls:
                 absolute = absolute_url(nxt) or nxt
-                if absolute in visited or absolute in pending_urls:
+                if listing_url_key(absolute) in visited or absolute in pending_urls:
                     continue
                 nxt_key = self._listing_page_key(absolute)
                 limit = MAX_BROWSE_PAGES if "/browse" in absolute else MAX_LISTING_PAGES
@@ -482,7 +494,16 @@ class Indexer:
         limit: int | None,
     ) -> list[str]:
         pending = [str(x) for x in state.get("pending_index_ids") or []]
-        pending.sort(key=lambda item: (0 if len(item) >= 20 else 1, item))
+        listing_priority = set(str(x) for x in state.get("listing_ids") or [])
+        listing_priority.update(str(x) for x in (state.get("listing_artwork") or {}))
+        # Finish titles found on listing pages before related-title BFS ids.
+        pending.sort(
+            key=lambda item: (
+                0 if item in listing_priority else 1,
+                0 if len(item) >= 20 else 1,
+                item,
+            )
+        )
         selected: list[str] = []
         remaining: list[str] = []
         resolved = state.setdefault("resolved_ids", {})

@@ -2,8 +2,10 @@ name: Update Prime Video Artwork Index
 
 on:
   schedule:
-    # 00:30 Asia/Riyadh (21:30 UTC).
+    # 00:30 Asia/Riyadh (21:30 UTC). Daily incremental slot after backfill.
     - cron: "30 21 * * *"
+    # Extra slots continue an unfinished backfill and no-op once discovery is complete.
+    - cron: "30 1,5,9,13,17 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -24,6 +26,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 concurrency:
   group: update-index
@@ -65,7 +68,25 @@ jobs:
         env:
           MODE: ${{ github.event.inputs.mode || 'auto' }}
           MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
-        run: python -m primevideo_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 3 --time-budget-minutes 75
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          mkdir -p /tmp/index-health
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          state = json.loads(Path("data/state.json").read_text(encoding="utf-8")) if Path("data/state.json").exists() else {}
+          complete = bool(state.get("discovery_complete")) and not (state.get("pending_index_ids") or state.get("pending_listing_urls"))
+          extra_slot = os.environ.get("EVENT_NAME") == "schedule" and os.environ.get("SCHEDULE") != "30 21 * * *"
+          Path("/tmp/index-health/skip-run").write_text("1" if complete and extra_slot else "0", encoding="utf-8")
+          PY
+          if [ "$(cat /tmp/index-health/skip-run)" = "1" ]; then
+            echo "Backfill is complete; extra schedule slot skipped."
+            echo '{"skipped": true, "discovery_complete": true}' > /tmp/index-health/run.json
+            exit 0
+          fi
+          python -m primevideo_index --mode "$MODE" --max-titles "$MAX_TITLES" --with-episodes --workers 4 --pause 0.28 --time-budget-minutes 75 --json > /tmp/index-health/run.json
+          cat /tmp/index-health/run.json
 
       - name: Validate exported index
         id: validate
@@ -113,8 +134,18 @@ jobs:
           except Exception:
               previous = {}
 
-          if previous.get("fingerprint") and previous.get("fingerprint") == current.get("fingerprint"):
-              print("Content fingerprint unchanged; skipping commit.")
+          frontier_changed = (
+              previous.get("pending_index_ids") != current.get("pending_index_ids")
+              or previous.get("pending_listing_urls") != current.get("pending_listing_urls")
+              or previous.get("discovery_complete") != current.get("discovery_complete")
+              or previous.get("listing_discovery_complete") != current.get("listing_discovery_complete")
+          )
+          if (
+              previous.get("fingerprint")
+              and previous.get("fingerprint") == current.get("fingerprint")
+              and not frontier_changed
+          ):
+              print("Content fingerprint and crawl frontier unchanged; skipping commit.")
               subprocess.check_call(["git", "reset", "HEAD"])
               sys.exit(0)
           PY
@@ -133,6 +164,37 @@ jobs:
           done
           echo "Unable to push catalog update after retries."
           exit 1
+
+      - name: Continue unfinished backfill
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          state = json.loads(Path("data/state.json").read_text(encoding="utf-8"))
+          run = {}
+          run_path = Path("/tmp/index-health/run.json")
+          if run_path.exists():
+              try:
+                  run = json.loads(run_path.read_text(encoding="utf-8"))
+              except json.JSONDecodeError:
+                  run = {}
+          pending = bool(state.get("pending_index_ids") or state.get("pending_listing_urls"))
+          complete = bool(state.get("discovery_complete")) and not pending
+          progressed = bool(run.get("indexed_titles") or run.get("pages_fetched") or run.get("time_budget_hit"))
+          Path("/tmp/index-health/chain-backfill").write_text(
+              "1" if (not complete and progressed and not run.get("skipped")) else "0",
+              encoding="utf-8",
+          )
+          PY
+          if [ "$(cat /tmp/index-health/chain-backfill)" = "1" ]; then
+            gh workflow run update-index.yml --ref main -f mode=auto -f max_titles=0
+            echo "Queued the next backfill run."
+          else
+            echo "No chained backfill run needed."
+          fi
 
       - name: Publish SQLite release asset
         if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
