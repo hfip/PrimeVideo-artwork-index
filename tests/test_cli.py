@@ -22,5 +22,5 @@ def test_cli_modes_and_flags():
 
 def test_settings_defaults(tmp_path):
     settings = load_settings(root=tmp_path)
-    assert settings.workers == 3
+    assert settings.workers == 4
     assert settings.with_episodes is True

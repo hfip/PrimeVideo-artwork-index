@@ -1,816 +1,2256 @@
 {
-  "generated_at": "2026-12-29T01:31:58Z",
-  "count": 90,
+  "generated_at": "2026-12-29T17:16:35Z",
+  "count": 250,
   "items": [
     {
-      "id": "0LAX0XFANPXMFOTVAFV5H0LD1H",
+      "id": "0G17R87YDPRIDB8G47DOXXSAST",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "كازينو رويال (2006)",
-      "title_en": "Casino Royale",
-      "detected_at": "2026-12-29T01:31:02Z",
+      "title_ar": "Casablanca Express",
+      "title_en": "Casablanca Express",
+      "detected_at": "2026-12-29T17:00:55Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0PUT25SDADKR8Y2FLY15HQA29P",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "صناعة أمريكية",
-      "title_en": "American Made",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0PUKEL9HY1DSANNW10T8KE88F1",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "High Heat",
-      "title_en": "High Heat",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0HSSAZ74MP50SC68DQCLDBPUQ7",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Guy Ritchie's The Covenant",
-      "title_en": "Guy Ritchie's The Covenant",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0H2PID0WYOB9GV1RV213BWBLJX",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "It Happened on 5th Avenue",
-      "title_en": "It Happened on 5th Avenue",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0LFWIU2C41WFB9L421X5GKDAKC",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Christmas in Connecticut",
-      "title_en": "Christmas in Connecticut",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0JE6J6UWXTKEA94AL6H8DW7XSW",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Hotel For the Holiday",
-      "title_en": "Hotel For the Holiday",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0GEPHB8J802DUUK50KCUVQRE7J",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "آوت أوف تايم",
-      "title_en": "Out of Time",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0QIKPBXTU7QFHEHLT4BMU1N47O",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "No Time To Die",
-      "title_en": "No Time to Die",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0IH41VSUEK7XITN7Q7NTZGXSON",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Stillwater",
-      "title_en": "Stillwater",
-      "detected_at": "2026-12-29T01:31:02Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0MAXCP2HZJWBZEGZVHJR2HA0CG",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Calm Like A Bomb",
-      "title_en": "Calm Like A Bomb",
-      "detected_at": "2026-12-29T01:30:53Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0OJW52I8RPP4MKLUI8M0Y2ZATR",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Underwater",
-      "title_en": "Underwater",
-      "detected_at": "2026-12-29T01:30:53Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0LCSNR0C9Z0SG9DHS6Q5KIQXG5",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Emma.",
-      "title_en": "Emma. (2020) (4K UHD)",
-      "detected_at": "2026-12-29T01:30:53Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0QBUA4OB56M2NPOBSZQ6A03QFN",
+      "id": "0G17QGXV7QAUT995Q7T6H0RWSZ",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "Sanditon",
-      "title_en": "Sanditon",
-      "detected_at": "2026-12-29T01:30:53Z",
+      "title_ar": "black-ish",
+      "title_en": "black-ish",
+      "detected_at": "2026-12-29T17:00:55Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0U8GQXHVMRNB8KL0ZACWTXGMFY",
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0RFG4BAGX4KF7RXZ7VGIKMU7Z2",
+      "title_ar": "South Park",
+      "episode_title": "Trapped In The Closet",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0JTRB5MWLNZT4Q27Q86BWOVXPJ",
+      "title_ar": "South Park",
+      "episode_title": "Marjorine",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0ONZ45DHBHURL0KALW2BSDJEQM",
+      "title_ar": "South Park",
+      "episode_title": "Wing",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0KGJFT12RT0DN53P4HUNU677HO",
+      "title_ar": "South Park",
+      "episode_title": "Butter's Very Own Episode",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0PMFOKM56UT920HUT6G0MXH01W",
+      "title_ar": "South Park",
+      "episode_title": "The Entity",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0FZDALILFWTJO8M84SK70L6XL9",
+      "title_ar": "South Park",
+      "episode_title": "How To Eat With Your Butt",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0TJYK91WHH9BULWC7DW6JCCOOX",
+      "title_ar": "South Park",
+      "episode_title": "Proper Condom Use",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0JW6EWDDUXKTEKCR40KWB8VATB",
+      "title_ar": "South Park",
+      "episode_title": "Spontaneous Combustion",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0RLF5SUEC3FMFE3RFR9M1HFHAV",
+      "title_ar": "South Park",
+      "episode_title": "Rainforest Shmainforest",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0TRBK7XCFIXJC18HWCVYSV4WQZ",
+      "kind": "episode",
+      "episode_id": "0G6GNIPT04C4B5MJG7V330JKZK",
+      "title_ar": "South Park",
+      "episode_title": "Conjoined Fetus Lady",
+      "detected_at": "2026-12-29T17:00:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0G15LDSSO7RCG5XQIDIUHAVA4V",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "A Christmas in Vermont",
-      "title_en": "A Christmas in Vermont",
-      "detected_at": "2026-12-29T01:30:53Z",
+      "title_ar": "Charlie's Christmas Wish",
+      "title_en": "Charlie's Christmas Wish",
+      "detected_at": "2026-12-29T17:00:55Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0LTRYFL6MO1EFRJNXI4OPWDB8B",
+      "id": "0G14UV1MX6CYPJUFWPP0CF294C",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Mark Felt - The Man Who Brought Down The White House",
-      "title_en": "Mark Felt - The Man Who Brought Down The White House",
-      "detected_at": "2026-12-29T01:30:53Z",
+      "title_ar": "After Everything",
+      "title_en": "After Everything",
+      "detected_at": "2026-12-29T17:00:55Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0LPI89B1757UA6GX3FB1BHSG1J",
+      "id": "0G12VITYAE5T95IKR6AZ1KGQJH",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Security",
-      "title_en": "Security",
-      "detected_at": "2026-12-29T01:30:53Z",
+      "title_ar": "فوضى في كأس العالم",
+      "title_en": "Balls Up",
+      "detected_at": "2026-12-29T17:00:55Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0TZVNFKJ2NH777C13W4PM3PS4Z",
+      "id": "0G11D6NW7L1C7DWBNKBMRJY5XO",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Heat",
-      "title_en": "Heat",
-      "detected_at": "2026-12-29T01:30:53Z",
+      "title_ar": "If I Only Had Christmas",
+      "title_en": "If I Only Had Christmas",
+      "detected_at": "2026-12-29T16:59:24Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0R8V4R02XHBB3AXCGP7VX3KNMT",
+      "id": "0G10D2CB1BSA5MLLZNU2R77Z62",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Free State of Jones",
-      "title_en": "Free State of Jones",
-      "detected_at": "2026-12-29T01:30:53Z",
+      "title_ar": "Morir De Amor",
+      "title_en": "Morir De Amor",
+      "detected_at": "2026-12-29T16:59:24Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0SC69IKD26KP82MBXI2T75LDMR",
+      "id": "0G1055UMSXZJYW3GUWT5WMEJTX",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Krampus",
-      "title_en": "Krampus",
-      "detected_at": "2026-12-29T01:30:53Z",
+      "title_ar": "On Deadly Ground (1994)",
+      "title_en": "On Deadly Ground (1994)",
+      "detected_at": "2026-12-29T16:59:24Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0NYGDP5H3GH7KVQCFJ8VYTL4E7",
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0QSWJGAQHFIGJGGDPGB8QK8KUU",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Reunion, Pt. 2",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0TIXXIJLAZ1L2NF0A21P06Z2IC",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Reunion, Pt. 1",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0MJG79O6DSXEFOSXRZOBPWKO9B",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Making Waves",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0FO7XAILW6RJJ4L0BYNIT8NBRX",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Trouble in Newport Beach",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0KVRTJC8X8FAFY7MTSZUC96P6Z",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Unmasking of Elizabeth Vargas",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0RZIYGRLT1IHP49G17IM8LG551",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "A Submerged Secret",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0MW8H1BGQ6I1ZS57YGG4NB882J",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Great OC Escape",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0LPLXFJK7A7RSY3ORRISLMEF5Z",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Lies That Bind",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0O2UYKBCD8K6UT63HX8MRKOVFB",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Calm Before the Storm",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0SCB8GM9UGW5KL8EL0E1PVC1RK",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Renewals and Regrets",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0Q3BM401FW298X4MM6YVFJ1AAQ",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Vow Renewal",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0IMS2NR6ZPHKS620EF8NZGML5H",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "An Unexpected Guest",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0MNPG154N2K731353K4NHPWM6D",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Aftershock",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0RE7J22H1U7EC50U45YTK07G88",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Splash Heard Round the OC",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0G101SGDPT711QL7Z2QU1QW418",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Tequila Truth Serum",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0STCX4R44S0XNMAY7HVGDI50TK",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "An Unexpected Secret",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0MW84TCSRQ629MEZXSB107WF0L",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Reunion Part Two",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0S6FEIVXBCZ6DDVUN8A09FIQVP",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Reunion Part One",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0QOHS4WG757TXF2XM55WPNDYOB",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Candle Wicks and Lunatics",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0LPLLUPKNUPRCDIKPUA8NGMXKY",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Real Vikings of Orange County",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0MW84TCS1TJAL1D9IZJJRNKC5J",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "A Case of the Vickis",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0L8JSO1V7LI9CROBAZBDS2D78G",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "An Unexpected Thaw",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0G0ZVMTAYMOKU72ISMZRV6J4QL",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Mystic Mistake",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0R9XVRXVHJ2Z6H1VGRHREK3KO3",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Armenian Rhapsody",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0RHFQ857AIHY83XN73H4W8MCP0",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Don't Rock the Boat",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0Q7VAQPI7Z537E59O7E7O3XJBK",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Farm-to-Table Manners",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0NLSULCA7V0WOCURKQE9D2KV8U",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Breast Intentions",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0GUU1PGQE87Q03BWNL5BIEDYQW",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Loose Lips Sink Friendships",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0L4EKYRFJ5WY9A6H4UIFQN2BMQ",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Drag Bingo Bombshell",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0RKELMI2UMVKAYDOL38627W3HQ",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Run for Your Wife",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0K2DQGL7UOPVIA27PLF48D3YMM",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Un-Noble Women",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0HRNU1SCHLFIO6N2JDK95R2HL4",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Sip-N-See Stand Off",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0TWCGN31XA8DOGGDJJ9A5R8W5V",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Moving In, Moving On And Moving Fast",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0K66Q02IX7KZ8KZ7XL9L9S17L1",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "We Have a New Puppet Master",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0JBPFQ5KDN6EHN4NOJ4EBMAQLG",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Not So Quiet Woman",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0QTPMDQPS0RYPLD2BBB89H4ZGQ",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "It's Either My Way or the Feng Shui",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0SC7IJWAQJCDSA9K4YDCVO8XJF",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Great Divide",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0PI0389Z846C5P12H50UNDCRF7",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Lost Footage Special",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0SCAYC83GPRBEXLZYU024H43UG",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Reunion Part Two",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0G0ZVJ47VFDLIB7TLXJZ2LH4JL",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Reunion, Pt. 1",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0PI0389YRP0HV1CY0ZXOHIBB2H",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Finale Part II: Are You In or Out?",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0NHJE6ZAGLDZTRXQI4S9XFL00O",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Finale Part I: Let Them Eat Cake",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0MW84PNOE8LGB51T6I5NFUQ6LI",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Will He or Won't He?",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0RV955KE67YT0PHE62DMMZHTV8",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Monkey Business",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0K1X9LPJPTCI8D4BV9RL8CH3QA",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Rumble in the Jungle",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0N4R1AZIGOZJ3RIOCJRHT2W7PG",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Scream Therapy",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0GQKLB3Q8L71VMM4T2U5MUBJKM",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Happily Never After",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0KIZ2SD85IZDRAYYOY3ZOBUZ8K",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Whine & Cheese",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0PZ1WEXMNEQ4A1LTH47IP01PHO",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Bombs Away",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0G9IS4G18ZGT5KU3BIGGEK30US",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "What's New, Pussycat?",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0QG3PLLBB8Z8O3K0RICTJ7PRRN",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Cabin Fever",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0QKD5W98FQWPEER2FPISHHOMLV",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Bowling for Champs",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0Q7KT09GUNDKKX6LY8994251TU",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Dirty Housewives",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0GQKLB3PTF4431Y0956Y4KTQSO",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Under the Knife",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0M2DYN076EHYCRAMPNH6500WAO",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Party's Over",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0NHJE6Z9DJYCPKSDUSA7PT3B3X",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "He Said What?",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0LLC5GCIBIFTB3THQF76P3XTN0",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Who's Laughing Now",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0KEPMHPA8XZSDM59QVX2YDV5AI",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "The Honeymoon is Over",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0R5OFDKTFFVSS3Y93J3RK97L4S",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Southern Hospitality",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0KFBK43SHTXNYNZ7GEJCMAK8N2",
+      "kind": "episode",
+      "episode_id": "0P52WO4N6EN4ZPB6TN57KU3CP7",
+      "title_ar": "The Real Housewives of Orange County",
+      "episode_title": "Stranger Things Have Happened",
+      "detected_at": "2026-12-29T16:59:24Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0G0ZJRP5IMCAV5729ZXNRCIP8M",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Spotlight (2015)",
-      "title_en": "Spotlight (2015)",
-      "detected_at": "2026-12-29T01:30:41Z",
+      "title_ar": "Ford v Ferrari",
+      "title_en": "Ford v Ferrari",
+      "detected_at": "2026-12-29T16:58:45Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0QFYVX69Q6613JLYJCXTX17CK4",
+      "id": "0G0ZID2JMFD7KL27I21HOOEVCQ",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Scott Turow's Innocent",
-      "title_en": "Scott Turow's Innocent",
-      "detected_at": "2026-12-29T01:30:41Z",
+      "title_ar": "Dying for Motherhood",
+      "title_en": "Dying for Motherhood",
+      "detected_at": "2026-12-29T16:58:45Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0Q7FZCFIDOI0UY892C689FM1RQ",
+      "id": "0G0ZCMUDQHO6I5XHYS6M5E6XHJ",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "The Judge",
-      "title_en": "The Judge",
-      "detected_at": "2026-12-29T01:30:41Z",
+      "title_ar": "Attraction (English subtitles)",
+      "title_en": "Attraction (English subtitles)",
+      "detected_at": "2026-12-29T16:58:45Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0FO2OYLE3QXHY2I6B29D89K2JX",
+      "id": "0G0Z1IRMMNPQHF5ELWTG3RRLPX",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "R.I.P.D.",
-      "title_en": "R.I.P.D.",
-      "detected_at": "2026-12-29T01:30:41Z",
+      "title_ar": "Noxious",
+      "title_en": "Noxious",
+      "detected_at": "2026-12-29T16:58:45Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0OFI6WC2YRKAWEO71YOCFW9XB7",
+      "id": "0G0YYXR43I84ZAR7W5S6K6ATI0",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "The Bishop's Wife (1947)",
-      "title_en": "The Bishop's Wife (1947)",
-      "detected_at": "2026-12-29T01:30:41Z",
+      "title_ar": "Will You Merry Me?",
+      "title_en": "Will You Merry Me?",
+      "detected_at": "2026-12-29T16:58:45Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0SKP193FZJGMMWM136MM9KF1HS",
+      "id": "0G0YP5DN6GUK0PIQJ67SJ9Q4GN",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Holiday Inn",
-      "title_en": "Holiday Inn",
-      "detected_at": "2026-12-29T01:30:41Z",
+      "title_ar": "Driven",
+      "title_en": "Driven",
+      "detected_at": "2026-12-29T16:58:45Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0PYX87AYNPTI9EH40BBFF2MNX7",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Contact",
-      "title_en": "Contact",
-      "detected_at": "2026-12-29T01:30:41Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0MVPWQDWIZ8V0PEF3TG5YQPQAY",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0O2PU0BVKQRW5UWQP770AG0SC1",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "عائلة ستون",
-      "title_en": "The Family Stone",
-      "detected_at": "2026-12-29T01:30:41Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HSW5O21QFRBNAE74YZ2TFN1K7",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Skills Race Elimination",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0KZW2BP6WVL2TJYO5ORHRHK6UA",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "سيد وسيدة سميث",
-      "title_en": "Mr. & Mrs. Smith",
-      "detected_at": "2026-12-29T01:30:41Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0LPK3FX9EJP5S00OA9NVZWG2ZT",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Offsite Team Challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0F70VR2JYNB5ZNX1TGMBW96PP6",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "A Very Harold & Kumar Christmas",
-      "title_en": "A Very Harold & Kumar Christmas",
-      "detected_at": "2026-12-29T01:30:41Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0IVTD3MCEL3JNKZ8LBE3Z1NXBA",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Team Immunity Challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0K6G3AXED8BAGUNH5YHLXUQNZA",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Mean One",
-      "title_en": "The Mean One",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KN70RYN4CQT3LV5IVI3N820Q3",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Pressure Test",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0M9D00RILWJS06NHIH0BRYV53A",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Antisocial 2",
-      "title_en": "Antisocial 2",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0L0CKDHF4DHH6S5ESAMAON0GEK",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Fused Challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0QI30XTASZ3NWJ0QZAP2L47TH7",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "(The Mist) الضباب",
-      "title_en": "The Mist",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HX5LYQ3T12IZ9E02JW9IY3K9F",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0KPH2JR4ED41HPWTZ79WMDBJ00",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Tyler Perry's A Madea Christmas",
-      "title_en": "Tyler Perry's A Madea Christmas",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0LRP2DX3EQ6QG7D4R91JAKKTH3",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Rapid Fire challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0Q4GQGMKIDMSPQI5QSIFJN4DCT",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Dark Nature",
-      "title_en": "Dark Nature",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0MAVCXBETQCZHLWGHQ2I4G5W8S",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Boys vs Girls Team Challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0MOWOM8JKU21DFQ2XVHPHKFTWN",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "عطلة أفضل رجل",
-      "title_en": "The Best Man Holiday",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0JTCUPAEVDWVLAQ8S1EGT1U98L",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Immunity Challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0QV7JGMMWTD5E67SJ4XPWGNKN5",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Blade Runner 2049",
-      "title_en": "Blade Runner 2049",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HGK9WDG320ZST1MH3MZR1CC37",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Pressure Test",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0T61BQE48FFLUFNH219RXIT76X",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "\"ريد\"",
-      "title_en": "Red",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0JOAUV00V1UFWLJSICDCSZ17XL",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Mystery Box",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0LTBAJRSWNJZ531KWNQW8GD5R2",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Nativity Story",
-      "title_en": "The Nativity Story",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KAENVXUDBTRCEXHOQNUS4Q6IW",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0PL3TBWGS3SV17YXUI0ZK16E89",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "قطار فائق السرعة",
-      "title_en": "Bullet Train",
-      "detected_at": "2026-12-29T01:27:34Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0K36LJ2UEP2E88SD6VXNGCLYY5",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "First Elimination",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0R9ZBGVGZZOJA5V9NJKY8CCEG8",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Fatman",
-      "title_en": "Fatman",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KVPXD9PJ2HFY6X0VIPN4T2OKY",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Baking Team Challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0LUSPO7CRMNGACJONCVX0A6PD0",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Elf",
-      "title_en": "Elf",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KEAPIBFHRO2MZYO1XVZ7NT8SF",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Immunity Challenge",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0MF61AD5VLHKAVUWKCEOHVMUJH",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Snake King",
-      "title_en": "Snake King",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0G0YD81OXZBPQGCGEZBTTDJ8RA",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "No Judges in Sight",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0H384IPHTFAMBLK3QNER0KGNIN",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Saint Nicholas: The Real Story",
-      "title_en": "Saint Nicholas: The Real Story",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0M6LWMLMSVZF8UNET2J0UPKA0N",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Taste Test",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0MXU6SREQ48U02XLNNV1EJRBZH",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "A Christmas Carol (1999)",
-      "title_en": "A Christmas Carol (1999)",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0FRTHFGX8I1V8MWPZE8BOPB9XL",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0FFJSDM4A8JQSLQESXRGT8SW8A",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "كازينو",
-      "title_en": "Casino",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0GTWGE278191K95U1H6P5JSK5D",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Ultimate Desert Island Dish",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0LTQ8DGDU40Z1T8G3MNLMC7XEB",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Warm Bodies",
-      "title_en": "Warm Bodies",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KREZHIM89EPCOGU220ES4FSVG",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Go Fish",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0OWK030P5U4BNJXEGGDODG4908",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Blade Runner: The Final Cut",
-      "title_en": "Blade Runner: The Final Cut",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HP5BYA057Y71EMSZG8XFMVLI5",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "The First Six",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0QX0P3ZM596JCYJY9I870O0K5D",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "اجمالي الاستدعاءات",
-      "title_en": "Total Recall",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0QAH6SUJQEMO2Z5V2XYNTJ7VDG",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Basic Skills Bootcamp",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0S3N82T8ORLIJITKFZXYLO5W5R",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Messengers 2: The Scarecrow",
-      "title_en": "Messengers 2: The Scarecrow",
-      "detected_at": "2026-12-29T01:27:26Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0SQHQOAVZBDC6HMX7XUOALCDMI",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Cockatoo Island",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0I2GB1LK75O5X6BYQJR0HF8V7C",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Exposed",
-      "title_en": "Exposed",
-      "detected_at": "2026-12-29T01:26:12Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0PYATQBIRXROJRRBY2BJ4NOZ6X",
+      "title_ar": "Baywatch",
+      "episode_title": "The End?",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0T0W5IBN2BBDVHNONZV7O56801",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "ذنبي: لندن",
-      "title_en": "My Fault: London",
-      "detected_at": "2026-12-29T01:26:12Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0JPWS09HOCZW1ZOQD6XO9VJASP",
+      "title_ar": "Baywatch",
+      "episode_title": "Old Friends",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0IXACW49VZL4VHX1T8GEHAW67J",
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0ONDUSO1WHJ9NCV3FABPRP9CPD",
+      "title_ar": "Baywatch",
+      "episode_title": "The Big Race",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0NZPD0XDLJI6TXKZN3KMQI3HKM",
+      "title_ar": "Baywatch",
+      "episode_title": "Shark Derby",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0QYKK1G2LYEXJVSFY7NIF8KE9A",
+      "title_ar": "Baywatch",
+      "episode_title": "Eclipse",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0K1OXXNHZ2OVPZHKI8JNQNYLO7",
+      "title_ar": "Baywatch",
+      "episode_title": "Snake Eyes",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0GMG4N59JMONL8H8519E2FL8KJ",
+      "title_ar": "Baywatch",
+      "episode_title": "Muddy Waters",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0FTNTMHE8FRUNDK42E0HL1HRYM",
+      "title_ar": "Baywatch",
+      "episode_title": "We Need a Vacation",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0T4MKMBSNDXMQKBMC3215OGXEB",
+      "title_ar": "Baywatch",
+      "episode_title": "Home Cort",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0SA7VDNGO9G4O4S8VAAWBCAERL",
+      "title_ar": "Baywatch",
+      "episode_title": "Armored Car",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0HVSLV3FG560RLFPLMHD7EV884",
+      "title_ar": "Baywatch",
+      "episode_title": "The Reunion",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0G0YCC8QNRICRGCIK5SKLY4V3I",
+      "title_ar": "Baywatch",
+      "episode_title": "Shelter Me",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0SJDRRP12YOX6OABZF9EHO2BV8",
+      "title_ar": "Baywatch",
+      "episode_title": "The Cretin of the Shallows",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0HA8D99H84VA0O7XWHRIHRRRPY",
+      "title_ar": "Baywatch",
+      "episode_title": "Cruise Ship",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0FV6BUE9CR9I6J9T36CDP3Y2S6",
+      "title_ar": "Baywatch",
+      "episode_title": "Rookie School",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0FDKPX4H6B6WN299N8KZ6RP51F",
+      "title_ar": "Baywatch",
+      "episode_title": "The Drowning Pool",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0LLDSKGRU8K1FLO7ZETE6JDO5W",
+      "title_ar": "Baywatch",
+      "episode_title": "The Sky Is Falling",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0JBWIMOODSU0QKW2X77AV8842I",
+      "title_ar": "Baywatch",
+      "episode_title": "Message in a Bottle",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0IR0TUP29GQRTZVL3TOEGXGKL8",
+      "title_ar": "Baywatch",
+      "episode_title": "Second Wave",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0S6LQZR1FPS9ZF4BJ3VAE75R2W",
+      "title_ar": "Baywatch",
+      "episode_title": "Heat Wave",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0FKHQIEATJYEVXB7F3L2GL3UN7",
+      "title_ar": "Baywatch",
+      "episode_title": "In Deep",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0JE7NEL01SXQ95GXEIT7QKDP0V",
+      "kind": "episode",
+      "episode_id": "0K3B7Q4F4MMOXBKRSZRK5CNMQR",
+      "title_ar": "Baywatch",
+      "episode_title": "Panic at Malibu Pier",
+      "detected_at": "2026-12-29T16:58:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0G0XOEQ6ANLQ14HA3ANSWVIP5L",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "مغامرة حتى الموت",
-      "title_en": "Ride or Die",
-      "detected_at": "2026-12-29T01:26:12Z",
+      "title_ar": "Still Game",
+      "title_en": "Still Game",
+      "detected_at": "2026-12-29T16:57:59Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0RTZ57DQ6PBHH29UN5JS7U7CW4",
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0N4PFNRMZDJ7FGEGMJFE1ES3IG",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass 5",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0GO404DAQFF8XUESUHPL8PX2ME",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Wild West Week Day 4: Elimination - The Green House",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0H8RG07VONCWN8G14CHO9XCB3G",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Wild West Week Day 3: Stockmen Challenge",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0MIOPRLN5W02LRQOK5W1DUFHS4",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Wild West Week Day 2: Immunity Twist",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KBLBVTWZQYLL7KGU6YASJCNTC",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Wild West Week Day 1: Catch of the Day",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HYHQ4YRWM3MVCRDYKYFK49H75",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass 4",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0Q7J7D1KV58NI35NRZ2C5JWJLA",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Italian Week Day 4: Elimination",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0LTTGEBQOSZLNJBW9E97R7YWHN",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Italian Week Day 3: Battle of the Pizza",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0IH51VGIYT7VJQAA4XK9E260IQ",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Italian Week Day 2: Elimination - Memory Dish",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0MW6J2A76SJQXUZDWIRUKLMRW8",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Italian Week Day 1: Public Stall Challenge",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0FWOTL719BKUDTDPPOSPHQZ2H7",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass 3",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KRGDQCUAXADNG0UDNTRT2VWRH",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Kids Week Day 4: Elimination Challenge",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0I9XVJDORNZEN8X4UDHEX8AG9X",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Kids Week Day 3: Tuck Shop Challenge",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0OFLEX1PRQN907LRJ4AM634QO8",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Kids Week Day 2: Immunity Challenge",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HCB8QB8FD17OERQVOQI10DKLH",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Kids Week Day 1: Lunch Box",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0G2I8WW1FVK5OE4DXVCTLBMMCW",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass 2",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0I5OF7UX6WM64R15Q5JZZVF3NR",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Barossa Boot Camp Day 4: Double Elimination Challenge",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0ICCD6BJUX2UVLLHA8LOV2FYV5",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Barossa Boot Camp Day 3: Seafood at Seppeltsfield Winery",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0JY5WSW23PJT9NRR5GD8UQ2KB9",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Barossa Boot Camp Day 2: Maggie Beer Tag Team Race",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0FFN0EG8PLYO7DM6930EQJGVR0",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Barossa Boot Camp Day 1: Break Down a Lamb",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0OKIT033IFDUL0IH8WJZ8TQZHF",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Masterclass 1",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0REI1QQZ3P1E5EJCC59TEK1P2C",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Elimination Challenge 1",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0G0XFUJRPFPFD316VX9MIWCFXH",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Protein Pick Face Off Challenge",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0J2IXZ6MMQYCD889PYAR6RN5NK",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "The Top 22",
+      "detected_at": "2026-12-29T16:57:59Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0G0XAI3S5BQGJKX9QFKMXFRQXV",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "\"جاك ريتشر\"",
-      "title_en": "Reacher",
-      "detected_at": "2026-12-29T01:26:12Z",
+      "title_ar": "Great Cars: Hot Rods, Classics & Vintage Autos",
+      "title_en": "Great Cars: Hot Rods, Classics & Vintage Autos",
+      "detected_at": "2026-12-29T16:57:59Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0P7VLMDGM61LAKM6GOAV7KOTME",
+      "id": "0G0X0HCDMHVV2M3OT9VECYCE6P",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Mr. Church",
-      "title_en": "Mr. Church",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "Star Wars: The Empire Strikes Back (Bonus Content)",
+      "title_en": "Star Wars: The Empire Strikes Back (Bonus Content)",
+      "detected_at": "2026-12-29T16:57:59Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0RNA7FGRLKHSV1BNM01TY8Q33T",
+      "id": "0G0WXJSRW9X1FVS0Z27W171GZS",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "ريد وان",
-      "title_en": "Red One",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "All The Money In The World",
+      "title_en": "All The Money In The World",
+      "detected_at": "2026-12-29T16:57:59Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0IOUNDSASQP5OOA6V7DEXDE1ZG",
+      "id": "0G0V9XZM0ER0ZDCLF7AYNSYXXE",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "قفص العصافير",
-      "title_en": "The Birdcage",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "Four Christmases",
+      "title_en": "Four Christmases",
+      "detected_at": "2026-12-29T16:56:38Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0JP3ZH3F8FX69LXQFI1Z9GFLAR",
+      "id": "0G0V1VH89JICZBN0UYDM9M74OP",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "A Princess for Christmas",
-      "title_en": "A Princess for Christmas",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "إي. تي.، مخلوقات فضائية",
+      "title_en": "E.T. The Extra-Terrestrial",
+      "detected_at": "2026-12-29T16:56:38Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0GUTM1DG5ENOZ5GEGVXY5T3UGF",
+      "id": "0G0V1V25W5LBUGEXS98DEID7AG",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Saving Santa",
-      "title_en": "Saving Santa",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "We're No Angels (1955)",
+      "title_en": "We're No Angels",
+      "detected_at": "2026-12-29T16:56:38Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0Q3B0YH9FW043JO7C9V33HN15U",
+      "id": "0G0V1UTTF51715I96M0UTXQT0I",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Sharpshooter",
-      "title_en": "Sharpshooter",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "JUST GO WITH IT",
+      "title_en": "Just Go With It",
+      "detected_at": "2026-12-29T16:56:38Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0IT5QD04WG06AKTABIYKVOTHYM",
+      "id": "0G0V1UME1W3XRUM7PKA7KU5DNT",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Paper Soldiers",
+      "title_en": "Paper Soldiers",
+      "detected_at": "2026-12-29T16:56:38Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G0V1UM8ZF8QLCX9FHJ7TYTUO3",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Horrible Bosses 2 (Extended Cut)",
+      "title_en": "Horrible Bosses 2 (Extended Cut)",
+      "detected_at": "2026-12-29T16:56:38Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G0V1UE1UP7PMQ3B5U8N0L11KB",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "For Love of the Game",
+      "title_en": "For Love of the Game",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G0V1U0LB0NW1YYHKMRBSSPWNA",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "المرحلة السرّية",
-      "title_en": "Secret Level",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "Coupling",
+      "title_en": "Coupling",
+      "detected_at": "2026-12-29T16:55:31Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0FBEIZN0MLWK9EKZBZIM1SN1G6",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Valerian and the City of a Thousand Planets",
-      "title_en": "Valerian and the City of a Thousand Planets",
-      "detected_at": "2026-12-29T01:26:06Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0SUEQOJHEG2YAWHP09R27J3G7L",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 24",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0PSQZFAAEEHJWNCMP787GHHEZT",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Uglydolls",
-      "title_en": "Uglydolls",
-      "detected_at": "2026-12-29T01:26:06Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0G0RPF5X7DGFMBBVN3A9RAF1ZM",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 23",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0F62H1VFP3U3ZB4DUFWO25YH3H",
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0MI3ASSGJ35WQVTSWMTLA88AHB",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 22",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0QF1RNIG5FK78V82KGCQMLI56E",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 21",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0K20WYU9RQKR23MDXOAAHMCQT0",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 20",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0NYO4XFKA024QG1SAM2DVK89AA",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 19",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0GHTX4M7P9UHIXF7DOXPRHPPWF",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 18",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HNIHYRK5DW2YAI1W1EO944XY6",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 17",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0L2NHU6C83CZBAEUX4N82GWUKS",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 16",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0J9B6NGDNEB3FJJ3DEK0VX1WIE",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 15",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KX0M5W6IRNXIVF5TIIHVKWAEU",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 14",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HSMLQX1S7ILL5QMK2WITUS0L0",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 13",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0LNC8RT92IOFIVONH5FX1PNM65",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 12",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HI4RL0MIBSC1IKC9DJS2NDQTK",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 11",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0Q6Z3E81AIQMEQD76F5UUC7ZOV",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 10",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0KFI2343G6J0J0LJ5NY8GCRSF4",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 9",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0I811QMGLD6DIRPYWIHIQ0J2PL",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 8",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0FOTX892NCMF1XYN5KJ970QEZF",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 7",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0F92D1F1IWA7CSJ39ZSNRVM1XM",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 6",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0HIOWCHAO08YEU85Y3PAMTHD7Q",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 5",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0OI18CB6F55PJFZY5MRHO5FCIR",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 4",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0O8AQ62KKJVB4R63DDQZX30HA8",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 3",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0MIZWNUCGX6X7OJBM70PPURJFT",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 2",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0FSF8Y9GZ94M5WYG0P1L0KCXNN",
+      "kind": "episode",
+      "episode_id": "0GTCQP6ZKGSCEYC8KQTDQ20OX3",
+      "title_ar": "MasterChef Australia",
+      "episode_title": "Episode 1",
+      "detected_at": "2026-12-29T16:55:31Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0G0NT24SEYMC42XISDMU0K0KUX",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "Borderline",
-      "title_en": "Borderline",
-      "detected_at": "2026-12-29T01:26:06Z",
+      "title_ar": "Anne of Green Gables",
+      "title_en": "Anne of Green Gables",
+      "detected_at": "2026-12-29T16:55:31Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0PNRI6RQY7CIO04HACV89WK5I3",
+      "id": "0G0I0UZC9EBC0VNTK422P62Q3T",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "مدرسة ماكستون هول - العالم يحول بيننا",
-      "title_en": "Maxton Hall - The World Between Us",
-      "detected_at": "2026-12-29T01:25:57Z",
+      "title_ar": "The 1% Club",
+      "title_en": "The 1% Club",
+      "detected_at": "2026-12-29T16:55:31Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0FB30KLBA6GHCVAVNIAG8ETES3",
+      "id": "0G0G6C5I6RGOD36HEVVSWDA19A",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "Christmas with The Chosen: Holy Night",
-      "title_en": "Christmas with The Chosen: Holy Night",
-      "detected_at": "2026-12-29T01:25:57Z",
+      "title_ar": "Exit Protocol",
+      "title_en": "Exit Protocol",
+      "detected_at": "2026-12-29T16:55:31Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0ONGKHWBI6Y2CABWUR56DP08PM",
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0KM3M02HYZVZ7DRAB9ZBKMUIIJ",
+      "title_ar": "FBI",
+      "episode_title": "God Complex",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0G7BLRN5TYJJI1O7TUC90K1323",
+      "title_ar": "FBI",
+      "episode_title": "Torn",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0OJ5UGJPFDZ3JWNA66B05HB1EJ",
+      "title_ar": "FBI",
+      "episode_title": "Privilege",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0U489S90YLX7L0S7SO201U9J43",
+      "title_ar": "FBI",
+      "episode_title": "Sisterhood",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0FAGRZ2HO8E57T73FIFIBGK7AP",
+      "title_ar": "FBI",
+      "episode_title": "Sins of the past",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0R4OX6GKSD3Y2VSH0ZEUNW7ABP",
+      "title_ar": "FBI",
+      "episode_title": "Obligation",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0G3DS52PPL1IOMNRXTRVLNMJWL",
+      "title_ar": "FBI",
+      "episode_title": "Imminent Threat- Part 2",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0GHWGDYS93UD60S2BJEVBDJA4N",
+      "title_ar": "FBI",
+      "episode_title": "Family First",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0GF47MJDGBRDIDBAILU2YIR1X0",
+      "title_ar": "FBI",
+      "episode_title": "The Lies We Tell",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0SLZOG2SRMNJ5AAEDG8XSAVPQX",
+      "title_ar": "FBI",
+      "episode_title": "Money for nothing",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0G0B38NPCA6HL9V7A2IQ1GK4BY",
+      "title_ar": "FBI",
+      "episode_title": "Protégé",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0GKC7LATHP38MMN5M3GK2HZZHU",
+      "title_ar": "FBI",
+      "episode_title": "Breakdown",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0R5Y270LVPDFHPIBSTFEMYUVA4",
+      "title_ar": "FBI",
+      "episode_title": "Heroes",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0H9JNZ7SR2G67H4XKKWUQ0XEAJ",
+      "title_ar": "FBI",
+      "episode_title": "Second Life",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0HIQNL34S053MIP4PBUKJI25T8",
+      "title_ar": "FBI",
+      "episode_title": "Fortunate son",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0S9CCCJENXXJ2XAKUZRA6RQ5I7",
+      "title_ar": "FBI",
+      "episode_title": "Into the fire",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0OEOYGT1E7AX2MAR4CJEUUBLWV",
+      "title_ar": "FBI",
+      "episode_title": "Ready or not",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0MI0VB0ZC9UQ3O8ONNTKR0LZ1S",
+      "title_ar": "FBI",
+      "episode_title": "Double Blind",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0FF1PXI3ZZTN6RDQSDK7Z4IZXC",
+      "title_ar": "FBI",
+      "episode_title": "Flopped Cop",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0S7SN9CG49E5UDAI6TX0SMCKWU",
+      "title_ar": "FBI",
+      "episode_title": "Victim",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0PS54JQ1N4PXNOUJ0YV3WM4M1G",
+      "title_ar": "FBI",
+      "episode_title": "Prodigal Son",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0MXIQC5A240N74X5FF0KOPZX7U",
+      "title_ar": "FBI",
+      "episode_title": "Love is Blind",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0S6GNK4V8245FZ55O2KLYU7AYG",
+      "kind": "episode",
+      "episode_id": "0IJONMW73BRMOD7U1ROP61JWFQ",
+      "title_ar": "FBI",
+      "episode_title": "Hero's Journey",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0G089DBFU45H21NQR0K2XBHJJN",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Detective Knight: Redemption",
+      "title_en": "Detective Knight: Redemption",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G07MAEWTDQSOAP3G2S880UNE3",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "جاك راين\" لـ\"توم كلانسي",
-      "title_en": "Tom Clancy's Jack Ryan",
-      "detected_at": "2026-12-29T01:25:57Z",
+      "title_ar": "Outback Crystal Hunters",
+      "title_en": "Outback Crystal Hunters",
+      "detected_at": "2026-12-29T16:54:55Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0HAQAA7JM43QWX0H6GUD3IOF70",
+      "id": "0G06ZVM1YE5VU2NMHVYYP5P2K8",
+      "kind": "title",
+      "type": "MOVIE",
+      "title_ar": "Jumanji",
+      "title_en": "Jumanji",
+      "detected_at": "2026-12-29T16:54:55Z",
+      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+    },
+    {
+      "id": "0G03RHF33DYSA0B3IXLVTV3IU4",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "Fallout",
-      "title_en": "Fallout",
-      "detected_at": "2026-12-29T01:25:57Z",
+      "title_ar": "Earth: Final Conflict",
+      "title_en": "Earth: Final Conflict",
+      "detected_at": "2026-12-29T16:54:20Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0HRQ67NQZWBZNAJCML7WX8VXYY",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "كاندي كاين لاين",
-      "title_en": "Candy Cane Lane",
-      "detected_at": "2026-12-29T01:25:57Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0ILGJ4D4ZYPGJCCG2VNGX3LCR3",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "فندق ترانسيلفانيا 4: ترنسفرمانية",
-      "title_en": "Hotel Transylvania: Transformania",
-      "detected_at": "2026-12-29T01:25:57Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0K677J96WQ96K6UY6BL15O70CO",
+      "id": "0G02X9J5XWHP9JGJI90WTAPWNF",
       "kind": "title",
       "type": "SERIES",
-      "title_ar": "\"المنيع\"",
-      "title_en": "Invincible",
-      "detected_at": "2026-12-29T01:25:57Z",
+      "title_ar": "Super Mario World",
+      "title_en": "Super Mario World",
+      "detected_at": "2026-12-29T16:54:20Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0KAW4T6OOSAPQJVCFDCOXNLGJU",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "صيف نشر ذراعيه",
-      "title_en": "The Summer I Turned Pretty",
-      "detected_at": "2026-12-29T01:25:57Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0G09O3U0SEXYXD3GGQIDZEH32I",
+      "id": "0FZYVTPEEZHAS85ESM3C2Q2UV2",
       "kind": "title",
       "type": "MOVIE",
-      "title_ar": "الأحمر والأبيض والأزرق الملكي",
-      "title_en": "Red, White & Royal Blue",
-      "detected_at": "2026-12-29T01:25:57Z",
+      "title_ar": "Eric Clapton - Standing at the Crossroads",
+      "title_en": "Eric Clapton - Standing at the Crossroads",
+      "detected_at": "2026-12-29T16:54:20Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     },
     {
-      "id": "0R1A5E1U5RQIVRS5DBFC0JWO3J",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Perks Of Being A Wallflower",
-      "title_en": "The Perks Of Being A Wallflower",
-      "detected_at": "2026-12-29T01:25:57Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0SY1RNFJYGHDSDFQ9MR01L4AVC",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Stockholm Syndrome",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0OF2Q5O4WDYD1XKASA1PKTPOY3",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Belly",
-      "title_en": "Belly",
-      "detected_at": "2026-12-29T01:25:20Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0JEK9ON5MVXGSH4B119SYYHADK",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Change Constant",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0J68VQUO8T0HFASEI6USLAATND",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "A Christmas Karen",
-      "title_en": "A Christmas Karen",
-      "detected_at": "2026-12-29T01:25:20Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0T6UUTOMLG1VCHTLO58H5QEO2S",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Maternal Conclusion",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0RR53QR3GUVQROQW47LU5F3DOB",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "هدية من متجر \"تيفاني\"",
-      "title_en": "Something From Tiffany's",
-      "detected_at": "2026-12-29T01:25:20Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0OLTXC8GMA0RJ9LJL9I7T03PV7",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Plagiarism Schism",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0G5R1VKP82GQGD8A6P9P1AGRJ0",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "العدوّ",
-      "title_en": "Samaritan",
-      "detected_at": "2026-12-29T01:25:20Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0TR0ROMOMMZ1MDSGXE54MSHQ8F",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Decision Reverberation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0TUVXIO58IUNEPNBF8363Z7YGL",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "سيد الخواتم: خواتم السلطة",
-      "title_en": "The Lord of the Rings: The Rings of Power",
-      "detected_at": "2026-12-29T01:25:20Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0ON5ZKB0WIK0E4ASQHGG5SVHA1",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Inspiration Deprivation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0QI9S1PVIZDUKSXIVC8BAYOV9H",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "One Special Night",
-      "title_en": "One Special Night",
-      "detected_at": "2026-12-29T01:25:20Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0QH50BRSEIK8M1GAIYSW1YKVY9",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Laureate Accumulation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0HKE92W1PWXQ02L3KS5VETBBXG",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Hunt",
-      "title_en": "The Hunt",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0HD45DDKVH8VC3AMRH60P8IRFU",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Conference Valuation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0M6KRHU07CPOR0U0X2G46R2EMF",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Son of Bigfoot",
-      "title_en": "Son of Bigfoot",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0RNBJE0CARHJOYMSZATVR3QRU0",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The D & D Vortex",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0L45NDU494JDMTZDNPWKF2SOZB",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Emmet Otter's Jug-Band Christmas",
-      "title_en": "Emmet Otter's Jug-Band Christmas",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0M7U1V4B2MZTYXJIPGYQKKH1RB",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Donation Oscillation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0M29TDU6V1Q60B56HEO0BNURRX",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Christmas Cartoons: 14 Christmas Cartoon Classics - 2 Hours of Holiday Favorites",
-      "title_en": "Christmas Cartoons: 14 Christmas Cartoon Classics - 2 Hours of Holiday Favorites",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0KXYNTZOVETMVDQY6GUP0339B3",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Meteorite Manifestation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0T60AQSM51WNO8C2ME0M9HH1A8",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "THE FLIGHT BEFORE CHRISTMAS",
-      "title_en": "THE FLIGHT BEFORE CHRISTMAS",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0HRF8EIDVUU0DEEBOLU9HK55CF",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Confirmation Polarization",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0MJAY5EV1QL92FXCLXYIEAONBE",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Silent Witness",
-      "title_en": "Silent Witness",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0J3LLCRBZNVK4ZPZLX7HO8AHSQ",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Propagation Proposition",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0ND546Z0YKOKIJW1XWW3SZP6TR",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The Flight Before Christmas",
-      "title_en": "The Flight Before Christmas",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0SICFDZ47XHAEDXEIU8YIOISU9",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Paintball Scattering",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0RIEUO6V5U9285F1X76DBNOYWE",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Alone for Christmas",
-      "title_en": "Alone for Christmas",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0TACC9ZXOM4ZWX4B2E1B5MOPZ4",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The VCR Illumination",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0G0V1VB8WJKXZ624PK3GDPBODC",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Olympus Has Fallen",
-      "title_en": "Olympus Has Fallen",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0K9LYB2B9KG521P6HOJ0U7WBJK",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Citation Negation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     },
     {
-      "id": "0RV4BI63GZW0O2FZ2UK6F2HP33",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Jeff Dunham's Very Special Christmas Special",
-      "title_en": "Jeff Dunham's Very Special Christmas Special",
-      "detected_at": "2026-12-29T01:25:09Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0ISTXT0TLFOVEXTDWT2VZ9XAKA",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Consummation Deviation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0QBM0LJ1Q6SV62R684KYL457FW",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Grant Allocation Derivation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0HUPZGS8F7490BKJDVT8WBMUUP",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Imitation Perturbation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0GK2SEOM8ZYEP7SPRUD110DKN3",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Planetarium Collision",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0P2Y7DZ4Z41N6KMLSQCHYAY48C",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Tam Turbulence",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0JV30M8RQ66T7EO9W3Y6T74VKS",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Procreation Calculation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0SO8M6718FBNQ5162UDD7HX4CY",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Wedding Gift Wormhole",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0OT77JKJHIQNRGDVIAS6YR6CJS",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Conjugal Configuration",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0KU49QN2GS7XOBSCYYVZGIGEWF",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Long Distance Dissonance",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0GMG3TGRRDGLK68RSKPODHF16A",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Gyroscopic Collapse",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0GV4FUM1PQ10TUY7RSAPJCPAGA",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Cognition Regeneration",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0RQCCFNL6MJOVFW1GH7VH97WQM",
+      "kind": "episode",
+      "episode_id": "0K1E76YA205DFOMLS2O3LYOI2M",
+      "title_ar": "The Big Bang Theory",
+      "episode_title": "The Separation Agitation",
+      "detected_at": "2026-12-29T16:52:52Z",
+      "message_ar": "حلقة جديدة"
     }
   ]
 }

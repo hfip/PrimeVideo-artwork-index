@@ -14,16 +14,19 @@ from primevideo_index.config import (
     DEFAULT_READ_TIMEOUT,
     GAP_RETRY_DAYS,
     LANGUAGE_PROFILES,
+    LISTING_SATURATION_PAGES,
+    MAX_BROWSE_PAGES,
     MAX_LISTING_PAGES,
     ROBOTS_URL,
     SMOKE_TITLE_ID,
     Settings,
 )
 from primevideo_index.discover import (
-    genre_paths_from_categories,
+    browse_next_url,
+    extract_related_detail_ids,
+    listing_links_from_payload,
     listing_region,
     listing_seed_paths,
-    next_listing_url,
     parse_listing_entities,
 )
 from primevideo_index.http_client import HttpClient, HttpError
@@ -31,6 +34,7 @@ from primevideo_index.hydration import HydrationError, extract_hydration, html_a
 from primevideo_index.metadata import build_title_record, parse_detail_page
 from primevideo_index.robots import RobotsPolicy
 from primevideo_index.state import (
+    listing_url_key,
     StateError,
     clear_gap_attempt,
     content_fingerprint,
@@ -45,6 +49,9 @@ from primevideo_index.state import (
     utc_now,
 )
 from primevideo_index.store import export_outputs, write_json
+from urllib.parse import parse_qs, urlparse
+
+from primevideo_index.discover import absolute_url
 from primevideo_index.textutil import listing_url, primevideo_detail_url
 
 
@@ -150,6 +157,7 @@ class Indexer:
         minutes = float(getattr(settings, "time_budget_minutes", 0) or 0)
         self._deadline = None if minutes <= 0 else self._run_started + (minutes * 60.0)
         self.time_budget_hit = False
+        self._page_cache: dict[str, str] = {}
         self.marked_unavailable_ids: list[str] = []
         self.observed_region: str | None = None
         self.observed_rating_country: str | None = None
@@ -176,10 +184,15 @@ class Indexer:
         if not self.robots.allowed(url):
             raise PipelineError(f"robots.txt disallows {url}")
         profile = LANGUAGE_PROFILES[language]
+        cached = self._page_cache.get(url)
+        if cached is not None:
+            return cached
         try:
-            return self.client.get_text(url, headers={"Accept-Language": profile["accept_language"]})
+            html = self.client.get_text(url, headers={"Accept-Language": profile["accept_language"]})
         except HttpError as exc:
             raise PipelineError(f"Unable to fetch {url} ({exc.status}).") from exc
+        self._page_cache[url] = html
+        return html
 
     def fetch_payload(self, url: str, *, language: str) -> tuple[dict[str, Any], dict[str, str]]:
         html = self.fetch_html(url, language=language)
@@ -250,138 +263,194 @@ class Indexer:
             current["artwork_en"] = images
         artwork_map[listing_id] = current
 
-    def discover(self, state: dict[str, Any]) -> dict[str, Any]:
-        discovered: dict[str, dict[str, Any]] = {}
+    def _seed_listing_urls(self) -> list[str]:
+        urls: list[str] = []
+        for path in listing_seed_paths():
+            urls.append(listing_url(path, language="ar"))
+            urls.append(listing_url(path, language="en"))
+        return urls
+
+    def _language_for_url(self, url: str) -> str:
+        return "ar" if "/-/ar/" in url or "language=ar" in url else "en"
+
+    def _listing_page_key(self, url: str) -> str:
+        parsed = urlparse(url)
+        query = parse_qs(parsed.query)
+        if parsed.path.rstrip("/").endswith("/browse") or parsed.path.endswith("/browse"):
+            ident = (query.get("paginationTargetId") or query.get("serviceToken") or [parsed.path])[0]
+            return f"browse:{ident}"
+        return parsed.path
+
+    def discover(self, state: dict[str, Any], *, full: bool = True) -> dict[str, Any]:
+        discovered: dict[str, dict[str, Any]] = dict(state.get("_discovered") or {})
+        known_listing_ids = set(str(x) for x in state.get("listing_ids") or [])
+        known_listing_ids.update(str(x) for x in (state.get("listing_artwork") or {}))
+        for listing_id in known_listing_ids:
+            discovered.setdefault(listing_id, {"listing_id": listing_id})
         pages_fetched = 0
-        seed_paths = listing_seed_paths()
-        extra_genres: list[str] = []
-        discovery_cap = None
-        if self.settings.max_titles not in (None, 0):
-            discovery_cap = max(int(self.settings.max_titles) * 4, 40)
+        pending_urls = [str(x) for x in state.get("pending_listing_urls") or []]
+        visited = set(str(x) for x in state.get("visited_listing_urls") or [])
+        visited = {
+            item if not item.startswith("http") else listing_url_key(item)
+            for item in visited
+        }
+        if full and not pending_urls and not state.get("listing_discovery_complete"):
+            pending_urls = self._seed_listing_urls()
+        elif not full:
+            # Daily mode refreshes the main listing surfaces and recently added rows.
+            pending_urls = self._seed_listing_urls()
+            visited = set()
+            state["listing_discovery_complete"] = False
 
-        def crawl_path(path: str, language: str) -> None:
-            nonlocal pages_fetched
-            url = listing_url(path, language=language)
-            seen_urls: set[str] = set()
-            for _page in range(MAX_LISTING_PAGES):
-                if self.budget_exceeded():
-                    return
-                if url in seen_urls:
-                    return
-                seen_urls.add(url)
-                try:
-                    payload, _attrs = self.fetch_payload(url, language=language)
-                except PipelineError as exc:
-                    print(f"Skipping listing page {url}: {exc}", flush=True)
-                    return
-                pages_fetched += 1
-                if discovery_cap is not None and len(discovered) >= discovery_cap:
-                    return
-                region = listing_region(payload)
-                if region:
-                    self.observed_region = region
-                    state["observed_region"] = region
-                if path == "/categories" and language == "ar":
-                    extra_genres.extend(genre_paths_from_categories(payload))
-                for entity in parse_listing_entities(payload):
-                    listing_id = str(entity["listing_id"])
-                    current = discovered.get(listing_id) or {
-                        "listing_id": listing_id,
-                        "gti": entity.get("gti"),
-                        "type": entity.get("type"),
-                        "title_ar": None,
-                        "title_en": None,
-                        "synopsis_ar": None,
-                        "synopsis_en": None,
-                        "year": entity.get("year"),
-                        "artwork_ar": {},
-                        "artwork_en": {},
-                    }
-                    if language == "ar":
-                        current["title_ar"] = entity.get("title") or current.get("title_ar")
-                        current["synopsis_ar"] = entity.get("synopsis") or current.get("synopsis_ar")
-                        current["artwork_ar"] = entity.get("artwork") or current.get("artwork_ar")
-                    else:
-                        current["title_en"] = entity.get("title") or current.get("title_en")
-                        current["synopsis_en"] = entity.get("synopsis") or current.get("synopsis_en")
-                        current["artwork_en"] = entity.get("artwork") or current.get("artwork_en")
-                    current["gti"] = current.get("gti") or entity.get("gti")
-                    current["type"] = current.get("type") or entity.get("type")
-                    discovered[listing_id] = current
-                    self._remember_listing_artwork(state, entity, language)
-                nxt = next_listing_url(payload)
-                if not nxt:
-                    return
-                url = nxt
-
-        for path in seed_paths:
+        page_counts: dict[str, int] = {}
+        pages_since_new = int(state.get("listing_pages_since_new") or 0)
+        listing_saturated = bool(state.get("listing_saturated"))
+        while pending_urls:
             if self.budget_exceeded():
                 break
-            if discovery_cap is not None and len(discovered) >= discovery_cap:
-                break
-            crawl_path(path, "ar")
-            if self.budget_exceeded():
-                break
-            if discovery_cap is not None and len(discovered) >= discovery_cap:
-                break
-            crawl_path(path, "en")
-
-        for path in extra_genres:
-            if path in seed_paths:
+            url = pending_urls.pop(0)
+            url_key = listing_url_key(url)
+            if url_key in visited or url in visited:
                 continue
-            if self.budget_exceeded():
-                break
-            if discovery_cap is not None and len(discovered) >= discovery_cap:
-                break
-            crawl_path(path, "ar")
+            language = self._language_for_url(url)
+            try:
+                payload, _attrs = self.fetch_payload(url, language=language)
+            except PipelineError as exc:
+                print(f"Skipping listing page {url}: {exc}", flush=True)
+                visited.add(url_key)
+                continue
+            visited.add(url_key)
+            pages_fetched += 1
+            region = listing_region(payload)
+            if region:
+                self.observed_region = region
+                state["observed_region"] = region
+            for entity in parse_listing_entities(payload):
+                listing_id = str(entity["listing_id"])
+                current = discovered.get(listing_id) or {
+                    "listing_id": listing_id,
+                    "gti": entity.get("gti"),
+                    "type": entity.get("type"),
+                    "title_ar": None,
+                    "title_en": None,
+                    "synopsis_ar": None,
+                    "synopsis_en": None,
+                    "year": entity.get("year"),
+                    "artwork_ar": {},
+                    "artwork_en": {},
+                }
+                if language == "ar":
+                    current["title_ar"] = entity.get("title") or current.get("title_ar")
+                    current["synopsis_ar"] = entity.get("synopsis") or current.get("synopsis_ar")
+                    current["artwork_ar"] = entity.get("artwork") or current.get("artwork_ar")
+                else:
+                    current["title_en"] = entity.get("title") or current.get("title_en")
+                    current["synopsis_en"] = entity.get("synopsis") or current.get("synopsis_en")
+                    current["artwork_en"] = entity.get("artwork") or current.get("artwork_en")
+                current["gti"] = current.get("gti") or entity.get("gti")
+                current["type"] = current.get("type") or entity.get("type")
+                discovered[listing_id] = current
+                self._remember_listing_artwork(state, entity, language)
+            new_ids = set(discovered) - known_listing_ids
+            if new_ids:
+                known_listing_ids.update(new_ids)
+                pages_since_new = 0
+                listing_saturated = False
+            else:
+                pages_since_new += 1
+                if pages_since_new >= LISTING_SATURATION_PAGES:
+                    listing_saturated = True
+            if listing_saturated:
+                pending_urls = [item for item in pending_urls if "/browse" not in item]
+            state["listing_pages_since_new"] = pages_since_new
+            state["listing_saturated"] = listing_saturated
+            next_urls = listing_links_from_payload(payload, language=language)
+            browse_nxt = browse_next_url(payload, url)
+            if browse_nxt and not listing_saturated:
+                next_urls.append(browse_nxt)
+            path_key = self._listing_page_key(url)
+            page_counts[path_key] = page_counts.get(path_key, 0) + 1
+            for nxt in next_urls:
+                absolute = absolute_url(nxt) or nxt
+                if listing_url_key(absolute) in visited or absolute in pending_urls:
+                    continue
+                nxt_key = self._listing_page_key(absolute)
+                limit = MAX_BROWSE_PAGES if "/browse" in absolute else MAX_LISTING_PAGES
+                if page_counts.get(nxt_key, 0) >= limit:
+                    continue
+                if listing_saturated and "/browse" in absolute:
+                    continue
+                pending_urls.append(absolute)
+            state["pending_listing_urls"] = pending_urls
+            state["visited_listing_urls"] = sorted(visited)
+            if pages_fetched % 8 == 0:
+                save_state(self.settings.data_dir / "state.json", state)
+                print(
+                    f"Discovery pages {pages_fetched}, queued {len(pending_urls)}, titles {len(discovered)}",
+                    flush=True,
+                )
+
+        listing_complete = not pending_urls and not self.time_budget_hit
+        state["pending_listing_urls"] = pending_urls
+        state["visited_listing_urls"] = sorted(visited)
+        state["listing_discovery_complete"] = listing_complete
 
         previous = set(str(x) for x in state.get("listing_ids") or [])
-        current_ids = set(discovered)
-        added = sorted(current_ids - previous)
-        discovery_complete = (not self.time_budget_hit) and (
-            discovery_cap is None or len(discovered) < discovery_cap
-        )
-        # A capped sample run is not a full catalog snapshot, so do not treat
-        # unseen listing ids as removals.
-        removed = sorted(previous - current_ids) if previous and discovery_complete else []
+        current_ids = set(discovered) | previous
+        added = sorted(set(discovered) - previous)
+        removed = sorted(previous - set(discovered)) if previous and listing_complete and full else []
         pending = [str(x) for x in state.get("pending_index_ids") or []]
         resolved = state.get("resolved_ids") or {}
-        for listing_id in sorted(current_ids):
+        for listing_id in sorted(discovered):
             if listing_id not in pending and not resolved.get(listing_id):
                 pending.append(listing_id)
-        # Keep previously pending ids that are still listed.
-        pending = [pid for pid in pending if pid in current_ids or pid in previous]
         state["pending_index_ids"] = list(dict.fromkeys(pending))
-        state["listing_ids"] = sorted(current_ids | previous)
-        state["discovery_complete"] = discovery_complete
+        state["listing_ids"] = sorted(current_ids)
+        state["discovery_complete"] = listing_complete and not pending
         state["_discovered"] = discovered
+        save_state(self.settings.data_dir / "state.json", state)
         return {
             "added": added,
             "removed": removed,
             "discovered": discovered,
             "pages_fetched": pages_fetched,
-            "complete": discovery_complete,
+            "complete": listing_complete,
+            "queued_listing_urls": len(pending_urls),
         }
 
-    def _fetch_detail(self, listing_id: str, language: str) -> dict[str, Any] | None:
+    def _fetch_detail(self, listing_id: str, language: str) -> tuple[dict[str, Any] | None, list[str]]:
         url = primevideo_detail_url(listing_id, language=language)
         try:
             payload, _attrs = self.fetch_payload(url, language=language)
         except PipelineError as exc:
             print(f"Unable to fetch detail {listing_id} ({language}): {exc}", flush=True)
-            return None
+            return None, []
         try:
-            return parse_detail_page(payload, language=language)
+            return parse_detail_page(payload, language=language), extract_related_detail_ids(payload)
         except Exception as exc:  # noqa: BLE001
             print(f"Unable to parse detail {listing_id} ({language}): {exc}", flush=True)
-            return None
+            return None, []
 
-    def index_one(self, listing_id: str, listing: dict[str, Any] | None) -> dict[str, Any] | None:
-        detail_ar = self._fetch_detail(listing_id, "ar")
-        detail_en = self._fetch_detail(listing_id, "en")
+    def index_one(
+        self,
+        listing_id: str,
+        listing: dict[str, Any] | None,
+        known_ids: set[str] | None = None,
+    ) -> dict[str, Any] | None:
+        detail_en, related_en = self._fetch_detail(listing_id, "en")
+        canonical = str((detail_en or {}).get("id") or "")
+        if canonical and known_ids and canonical in known_ids and canonical != listing_id:
+            return {
+                "id": canonical,
+                "_alias_only": True,
+                "_related_ids": related_en,
+                "listing_ids": [listing_id, canonical],
+            }
+        detail_ar, related_ar = self._fetch_detail(listing_id, "ar")
         primary = detail_ar or detail_en
         if not primary:
             return None
+        related = list(dict.fromkeys(related_ar + related_en))
         if primary.get("rating_country"):
             self.observed_rating_country = primary.get("rating_country")
         season_pages: list[dict[str, Any]] = []
@@ -391,27 +460,31 @@ class Indexer:
                 season_pages.append({"ar": detail_ar or {}, "en": detail_en or {}})
             for row in season_rows:
                 compact = row.get("compact_id")
+                if compact:
+                    related.append(str(compact))
                 if not compact:
                     continue
                 if compact == (detail_ar or {}).get("compact_id") or compact == listing_id:
                     season_pages.append({"ar": detail_ar or {}, "en": detail_en or {}})
                     continue
-                season_pages.append(
-                    {
-                        "ar": self._fetch_detail(str(compact), "ar") or {},
-                        "en": self._fetch_detail(str(compact), "en") or {},
-                    }
-                )
+                season_ar, season_related_ar = self._fetch_detail(str(compact), "ar")
+                season_en, season_related_en = self._fetch_detail(str(compact), "en")
+                related.extend(season_related_ar)
+                related.extend(season_related_en)
+                season_pages.append({"ar": season_ar or {}, "en": season_en or {}})
         elif primary.get("type") != "MOVIE":
             season_pages.append({"ar": detail_ar or {}, "en": detail_en or {}})
         listing = dict(listing or {})
         listing.setdefault("listing_id", listing_id)
-        return build_title_record(
+        record = build_title_record(
             listing=listing,
             detail_ar=detail_ar,
             detail_en=detail_en,
             season_pages=season_pages or None,
         )
+        if record is not None:
+            record["_related_ids"] = list(dict.fromkeys(str(x) for x in related if x))
+        return record
 
     def index_pending(
         self,
@@ -421,6 +494,16 @@ class Indexer:
         limit: int | None,
     ) -> list[str]:
         pending = [str(x) for x in state.get("pending_index_ids") or []]
+        listing_priority = set(str(x) for x in state.get("listing_ids") or [])
+        listing_priority.update(str(x) for x in (state.get("listing_artwork") or {}))
+        # Finish titles found on listing pages before related-title BFS ids.
+        pending.sort(
+            key=lambda item: (
+                0 if item in listing_priority else 1,
+                0 if len(item) >= 20 else 1,
+                item,
+            )
+        )
         selected: list[str] = []
         remaining: list[str] = []
         resolved = state.setdefault("resolved_ids", {})
@@ -428,11 +511,8 @@ class Indexer:
 
         for listing_id in pending:
             canonical = resolved.get(listing_id)
-            if canonical and canonical in existing and listing_id not in discovered:
-                remaining.append(listing_id)
-                continue
-            if canonical and canonical in already_canonical and canonical in existing:
-                # Another season of an already indexed series.
+            if canonical and canonical in existing:
+                # Alias or season of a title already stored. Do not refetch it.
                 continue
             if limit is not None and len(selected) >= limit:
                 remaining.append(listing_id)
@@ -449,8 +529,9 @@ class Indexer:
             listing = discovered.get(listing_id) or (state.get("listing_artwork") or {}).get(listing_id) or {}
             if "listing_id" not in listing:
                 listing = {"listing_id": listing_id, **listing}
+            known_ids = set(existing)
             try:
-                return listing_id, self.index_one(listing_id, listing), None
+                return listing_id, self.index_one(listing_id, listing, known_ids=known_ids), None
             except Exception as exc:  # noqa: BLE001
                 return listing_id, None, exc
 
@@ -491,6 +572,21 @@ class Indexer:
                     remaining.append(listing_id)
                     continue
                 title_id = str(record["id"])
+                if record.get("_alias_only"):
+                    resolved[listing_id] = title_id
+                    resolved[title_id] = title_id
+                    related_ids = [str(x) for x in record.get("_related_ids") or []]
+                    pending_now = [str(x) for x in state.get("pending_index_ids") or []]
+                    for related_id in related_ids:
+                        if len(related_id) < 20 or related_id in {listing_id, title_id}:
+                            continue
+                        if resolved.get(related_id) or related_id in pending_now or related_id in remaining:
+                            continue
+                        pending_now.append(related_id)
+                        remaining.append(related_id)
+                    state["pending_index_ids"] = pending_now
+                    indexed_now.append(title_id)
+                    continue
                 previous = existing.get(title_id)
                 first_seen = mark_first_seen(state, title_id, now)
                 record["first_seen"] = first_seen
@@ -557,10 +653,29 @@ class Indexer:
                                 episode["first_seen"] = (
                                     previous_episode.get("first_seen") or previous.get("first_seen") or now
                                 )
+                related_ids = [str(x) for x in record.pop("_related_ids", []) or []]
                 existing[title_id] = record
                 resolved[listing_id] = title_id
+                pending_now = [str(x) for x in state.get("pending_index_ids") or []]
+                new_related = 0
+                for related_id in related_ids:
+                    if related_id == listing_id or related_id == title_id:
+                        continue
+                    if len(related_id) < 20:
+                        continue
+                    if resolved.get(related_id) or related_id in pending_now or related_id in remaining:
+                        continue
+                    pending_now.append(related_id)
+                    remaining.append(related_id)
+                    new_related += 1
+                state["pending_index_ids"] = pending_now
+                if new_related:
+                    print(f"BFS queued {new_related} related ids from {title_id}", flush=True)
                 for alias in record.get("listing_ids") or []:
                     resolved[str(alias)] = title_id
+                for season in record.get("seasons") or []:
+                    if season.get("id"):
+                        resolved[str(season["id"])] = title_id
                 titles_meta[title_id] = {
                     "id": title_id,
                     "type": record.get("type"),
@@ -576,14 +691,23 @@ class Indexer:
                 indexed_now.append(title_id)
                 already_canonical.add(title_id)
 
-            state["pending_index_ids"] = list(dict.fromkeys(remaining + [lid for lid in selected if lid not in pending]))
+            unprocessed = selected[wave_start + len(wave) :]
+            state["pending_index_ids"] = list(
+                dict.fromkeys(
+                    remaining
+                    + unprocessed
+                    + [lid for lid in (state.get("pending_index_ids") or []) if lid not in selected]
+                )
+            )
             save_state(self.settings.data_dir / "state.json", state)
             print(
                 f"Indexed {len(indexed_now)} titles this run; stored total {len(existing)}",
                 flush=True,
             )
 
-        leftover = remaining + [lid for lid in selected if resolved.get(lid) in (None, "")]
+        leftover = remaining + [
+            lid for lid in selected if not (resolved.get(lid) and resolved.get(lid) in existing)
+        ]
         if stopped_for_budget:
             leftover = list(dict.fromkeys(leftover + remaining))
         # Drop listing ids that already resolved to a stored title.
@@ -654,6 +778,27 @@ class Indexer:
         except StateError as exc:
             raise PipelineError(str(exc)) from exc
         existing = load_existing_titles(self.settings.data_dir)
+        resolved = state.setdefault("resolved_ids", {})
+        titles_meta = state.setdefault("titles", {})
+        for title_id, record in existing.items():
+            titles_meta[title_id] = {
+                "id": title_id,
+                "type": record.get("type"),
+                "title": record.get("title_ar") or record.get("title_en"),
+                "listing_ids": record.get("listing_ids") or [title_id],
+                "indexed": True,
+            }
+            resolved[title_id] = title_id
+            for alias in record.get("listing_ids") or []:
+                resolved[str(alias)] = title_id
+            for season in record.get("seasons") or []:
+                if season.get("id"):
+                    resolved[str(season["id"])] = title_id
+        state["pending_index_ids"] = [
+            listing_id
+            for listing_id in (state.get("pending_index_ids") or [])
+            if not (resolved.get(str(listing_id)) and resolved.get(str(listing_id)) in existing)
+        ]
         previous_fingerprint = state.get("fingerprint")
         episodes_before = sum(int(title.get("episode_count") or 0) for title in existing.values())
         unavailable_before = set(str(x) for x in state.get("unavailable_ids") or [])
@@ -685,25 +830,65 @@ class Indexer:
             }
 
         smoke = self.smoke()
-        discovered_info = self.discover(state)
+        if mode == "auto":
+            listing_done = bool(state.get("listing_discovery_complete"))
+            pending_left = bool(state.get("pending_index_ids") or state.get("pending_listing_urls"))
+            mode = "daily" if listing_done and state.get("discovery_complete") and not pending_left else "backfill"
+            print(f"Auto mode selected: {mode}", flush=True)
+
+        indexed: list[str] = []
+        discovered_info: dict[str, Any] = {"added": [], "removed": [], "discovered": {}, "pages_fetched": 0}
+        rounds = list(state.get("bfs_rounds") or [])
+        indexed_budget = None if self.settings.max_titles == 0 else (
+            self.settings.max_titles or (DEFAULT_DAILY_TITLES if mode == "daily" else DEFAULT_BACKFILL_TITLES)
+        )
+
+        while True:
+            discovered_info = self.discover(state, full=(mode != "daily"))
+            discovered = discovered_info.get("discovered") or {}
+            if mode == "daily":
+                queue_catalog_gaps(state, existing)
+                pending = [str(x) for x in state.get("pending_index_ids") or []]
+                for listing_id in discovered_info.get("added") or []:
+                    if listing_id not in pending:
+                        pending.append(listing_id)
+                state["pending_index_ids"] = pending
+
+            before_pending = len(state.get("pending_index_ids") or [])
+            remaining_limit = None if indexed_budget is None else max(indexed_budget - len(indexed), 0)
+            if remaining_limit == 0:
+                break
+            batch = self.index_pending(state, existing, discovered, limit=remaining_limit)
+            indexed.extend(batch)
+            after_pending = len(state.get("pending_index_ids") or [])
+            rounds.append(
+                {
+                    "indexed": len(batch),
+                    "pending_before": before_pending,
+                    "pending_after": after_pending,
+                    "new_ids": max(after_pending - max(before_pending - len(batch), 0), 0),
+                    "listing_ids": len(state.get("listing_ids") or []),
+                }
+            )
+            state["bfs_rounds"] = rounds[-40:]
+            state["last_round_new_ids"] = rounds[-1]["new_ids"]
+            print(
+                f"BFS round: indexed {len(batch)}, pending {after_pending}, listing ids {rounds[-1]['listing_ids']}",
+                flush=True,
+            )
+            if self.budget_exceeded():
+                break
+            if indexed_budget is not None and len(indexed) >= indexed_budget:
+                break
+            listing_done = bool(state.get("listing_discovery_complete"))
+            if listing_done and not (state.get("pending_index_ids") or []):
+                break
+            if not batch and listing_done:
+                break
+            if mode == "daily":
+                break
+
         discovered = discovered_info.get("discovered") or {}
-        if mode == "daily":
-            queue_catalog_gaps(state, existing)
-            # Re-queue newly discovered listing ids.
-            pending = [str(x) for x in state.get("pending_index_ids") or []]
-            for listing_id in discovered_info.get("added") or []:
-                if listing_id not in pending:
-                    pending.append(listing_id)
-            state["pending_index_ids"] = pending
-
-        if self.settings.max_titles == 0:
-            limit = None
-        elif mode == "daily":
-            limit = self.settings.max_titles or DEFAULT_DAILY_TITLES
-        else:
-            limit = self.settings.max_titles or DEFAULT_BACKFILL_TITLES
-
-        indexed = self.index_pending(state, existing, discovered, limit=limit)
         self.mark_removed_titles(
             state,
             existing,
@@ -711,6 +896,9 @@ class Indexer:
             set(discovered),
         )
         state.pop("_discovered", None)
+        state["discovery_complete"] = bool(state.get("listing_discovery_complete")) and not (
+            state.get("pending_index_ids") or state.get("pending_listing_urls")
+        )
         if self.observed_region:
             state["observed_region"] = self.observed_region
         if self.observed_rating_country:
