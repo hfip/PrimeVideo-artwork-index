@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api
+Disallow: /region/*/api
+Disallow: /search
+Disallow: /region/*/search

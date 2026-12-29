@@ -1,0 +1,132 @@
+# Prime Video Arabic & English Metadata Index
+
+> Open dataset of Prime Video movies, series, and programs: bilingual metadata, official artwork reference URLs, seasons, and episodes.
+> Sources: public Prime Video HTML pages and embedded hydration JSON. robots.txt is honored. `/api` and `/search` are not requested.
+
+Project: https://github.com/hfip/PrimeVideo-artwork-index
+Dashboard: https://hfip.github.io/PrimeVideo-artwork-index/
+Agent guide: AGENTS.md
+License: MIT for code. Metadata and artwork remain with their owners.
+
+## What this dataset is for
+
+Use it to:
+- Look up poster, logo, and backdrop reference URLs
+- Search Arabic and English titles and genres
+- Match a local library by Prime Video compact id or GTI
+- Track newly added titles, seasons, episodes, and removals
+
+This project stores publicly accessible metadata and reference URLs only. It does not host, mirror, distribute, or provide access to video streams, audio files, DRM content, or image binaries.
+
+## Files
+
+Canonical generated JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: catalog, stats, recent updates, and per-title JSON. The gzipped SQLite database is generated locally and published as a GitHub Release asset, not committed.
+
+| File | Purpose |
+| --- | --- |
+| `data/catalog.json` | Lightweight title index for search and filters |
+| `data/recent.json` | Newly added titles, seasons, episodes, and removals |
+| `data/stats.json` | Counts by type, artwork coverage, last updated |
+| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
+| `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz` | Gzipped normalized SQLite database |
+| `docs/feed.xml` | Atom feed of new titles and episodes |
+| `data/titles/<id>.json` | Full title record with seasons and episodes |
+| `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, and title records |
+
+Current snapshot: 90 titles, 228 episodes, last updated 2026-12-29T01:31:58Z. Observed storefront region: NA.
+
+## JSON Schema
+
+Consumers can validate downloaded files against the published schemas:
+
+- Catalog: https://hfip.github.io/PrimeVideo-artwork-index/schema/catalog.schema.json
+- Stats: https://hfip.github.io/PrimeVideo-artwork-index/schema/stats.schema.json
+- Recent updates: https://hfip.github.io/PrimeVideo-artwork-index/schema/recent.schema.json
+- Title records: https://hfip.github.io/PrimeVideo-artwork-index/schema/title.schema.json
+
+The indexer validates exported JSON with `python -m primevideo_index --mode validate` before a daily run commits data.
+
+## catalog.json schema
+
+```json
+{
+  "generated_at": "ISO-8601",
+  "count": 0,
+  "titles": [
+    {
+      "id": "0M1QP2ZSCW1HZOHASFENK2P9ZM",
+      "type": "MOVIE",
+      "title_ar": "<Arabic title>",
+      "title_en": "Example Movie Title",
+      "year": 2026,
+      "poster": "https://m.media-amazon.com/images/S/pv-target-images/...",
+      "logo_png": "https://m.media-amazon.com/images/S/pv-target-images/....png",
+      "backdrop": "https://m.media-amazon.com/images/S/pv-target-images/..."
+    }
+  ]
+}
+```
+
+Artwork URLs are official Amazon CDN references as published on public Prime Video pages. Image binaries are not stored.
+
+## SQLite
+
+Download the gzipped database from the rolling release, then decompress it:
+
+```bash
+curl -L -o primevideo.sqlite.gz https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz
+gunzip -k primevideo.sqlite.gz
+```
+
+Local indexer runs still write `data/primevideo.sqlite.gz`. That file is gitignored.
+
+```sql
+SELECT title_ar, title_en, year, type, primevideo_url
+FROM titles
+WHERE type = 'SERIES' AND available = 1
+ORDER BY year DESC;
+```
+
+```sql
+SELECT t.title_ar, a.kind, a.url
+FROM titles t
+JOIN artwork a ON a.title_id = t.id
+WHERE t.id = '0M1QP2ZSCW1HZOHASFENK2P9ZM';
+```
+
+```sql
+SELECT season_number, episode_number, title_ar, url
+FROM episodes
+WHERE title_id = '0M1QP2ZSCW1HZOHASFENK2P9ZM' AND available = 1
+ORDER BY season_number, episode_number;
+```
+
+Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people`.
+
+## Usage notes for media apps
+
+- Prefer `poster`, `logo_png`, and `backdrop` from `catalog.json`; they are already direct high-res URLs.
+- Match libraries by compact `id` first, then by `gti`, then by normalized title + year.
+- Re-fetch `stats.json` or `recent.json` to detect catalog changes.
+- Subscribe to `docs/feed.xml` for new titles and episodes.
+- Episode rows come from public detail HTML. When a season declares more episodes than the page includes, `episodes_partial` is true.
+- AI coding agents should read `AGENTS.md` for exact schemas, matching rules, and edit guardrails.
+
+## Scanner
+
+```bash
+python -m primevideo_index --mode smoke
+python -m primevideo_index --mode backfill --max-titles 40 --with-episodes
+python -m primevideo_index --mode daily
+python -m primevideo_index --mode validate
+```
+
+## Disclaimer
+
+This project is an independent, unofficial open-source metadata indexing tool and is not affiliated with, endorsed by, or sponsored by any streaming platform or media network.
+
+It stores publicly accessible metadata and reference URLs only. It does not host, mirror, distribute, or provide access to any video streams, audio files, DRM content, or image binaries.
+
+All titles, descriptions, trademarks, and artwork remain the exclusive property of their respective copyright and trademark owners.
+
+Code is released under the MIT license. Any takedown or removal requests will be honored promptly.

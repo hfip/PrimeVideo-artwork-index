@@ -1,0 +1,82 @@
+name: Auto-merge
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  squash-merge:
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash-merge eligible pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          repo = os.environ["REPO"]
+          head_sha = os.environ["HEAD_SHA"]
+          owner = repo.split("/", 1)[0]
+
+          listed = subprocess.check_output(
+              [
+                  "gh",
+                  "pr",
+                  "list",
+                  "--repo",
+                  repo,
+                  "--state",
+                  "open",
+                  "--json",
+                  "number,author,headRefOid,isDraft,baseRefName",
+              ],
+              text=True,
+          )
+          prs = json.loads(listed or "[]")
+          matched = [
+              pr
+              for pr in prs
+              if pr.get("headRefOid") == head_sha and pr.get("baseRefName") == "main"
+          ]
+          if not matched:
+              print("No open main-base pull request matches this CI head.")
+              raise SystemExit(0)
+
+          allowed_authors = {owner, "app/github-actions", "github-actions[bot]", "cursor[bot]", "app/cursor"}
+          for pr in matched:
+              author = ((pr.get("author") or {}).get("login")) or ""
+              number = pr["number"]
+              if pr.get("isDraft"):
+                  print(f"Skipping draft PR #{number}.")
+                  continue
+              if author not in allowed_authors and not author.endswith("[bot]"):
+                  print(f"Skipping PR #{number} from {author}; auto-merge is limited to the owner and bots.")
+                  continue
+              subprocess.check_call(
+                  [
+                      "gh",
+                      "pr",
+                      "merge",
+                      str(number),
+                      "--repo",
+                      repo,
+                      "--squash",
+                      "--delete-branch",
+                  ]
+              )
+              print(f"Squash-merged PR #{number}.")
+          PY
