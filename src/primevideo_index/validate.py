@@ -170,6 +170,13 @@ def validate_dataset(root: Path | None = None, *, data_dir: Path | None = None) 
     data = (data_dir or (base / "data")).resolve()
     titles_dir = data / "titles"
     errors: list[str] = []
+    if not titles_dir.exists() or not any(titles_dir.glob("*.json")):
+        try:
+            from primevideo_index.release_store import RestoreError, ensure_full_titles
+
+            ensure_full_titles(data)
+        except RestoreError as exc:
+            errors.append(str(exc))
 
     catalog_path = data / "catalog.json"
     stats_path = data / "stats.json"

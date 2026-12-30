@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hfip.github.io/PrimeVideo-artwork-index/schema/title.schema.json",
   "title": "Prime Video artwork index title record",
-  "description": "Full title record published as data/titles/<id>.json, including seasons and episodes.",
+  "description": "Full title record published in the data-latest release shards titles-<prefix>.json.gz, including seasons and episodes.",
   "type": "object",
   "additionalProperties": false,
   "required": [

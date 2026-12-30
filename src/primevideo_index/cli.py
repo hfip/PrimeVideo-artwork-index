@@ -25,6 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
             "import-seeds",
             "shard",
             "merge-shards",
+            "restore-titles",
+            "verify-release",
         ),
         default="backfill",
         help="Run mode",

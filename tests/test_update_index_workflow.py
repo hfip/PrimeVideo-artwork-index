@@ -33,13 +33,17 @@ def test_commit_and_release_require_successful_health_outcome():
     steps = _workflow_steps(WORKFLOW.read_text(encoding="utf-8"))
     health = steps["Check index health"]
     commit = steps["Commit meaningful catalog changes"]
-    publish = steps["Publish SQLite release asset"]
+    publish = steps["Publish SQLite and title release assets"]
     report = steps["Report index health"]
 
     assert health["id"] == "health"
     assert health["continue-on-error"] == "true"
     assert HEALTH_GATE in commit["if"]
     assert HEALTH_GATE in publish["if"]
+    assert "steps.release.outcome == 'success'" in commit["if"]
+    assert "restore-titles" in WORKFLOW.read_text(encoding="utf-8")
+    assert "verify-release" in WORKFLOW.read_text(encoding="utf-8")
+    assert "git rm -r --cached --ignore-unmatch data/titles" in WORKFLOW.read_text(encoding="utf-8")
     assert "steps.health.conclusion" not in commit["if"]
     assert "steps.health.conclusion" not in publish["if"]
     assert "steps.health.outcome" in WORKFLOW.read_text(encoding="utf-8")

@@ -28,7 +28,7 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 
 | File | Contents |
 | --- | --- |
-| `data/catalog.json` | Full compact title index for search and filters |
+| `data/catalog.json` | Full compact title index for search and filters. Kept in git because it is about 21 MB |
 | `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
 | `docs/data/titles/<id>.json` | Compact title details for the dashboard: descriptions, people, and episode summaries |
 | `docs/data/catalog/` | Sharded dashboard search index. `docs/data/catalog.json` is not published |
@@ -36,15 +36,15 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 | `data/stats.json` | Counts by type, episode totals, artwork coverage, observed region, and last update time |
 | `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
 | `data/primevideo.sqlite.gz` | Gzipped relational database after `VACUUM`, generated locally and published as a release asset. Not committed. Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people` |
-| `data/titles/<id>.json` | Full title record with seasons and episodes, kept in git for the indexer |
 | `data-latest` release `titles-<prefix>.json.gz` | Full title records sharded by the first two id characters, with SHA-256 checksums in `manifest.json` |
+| `data/titles/<id>.json` | Local working copy restored from the release shards at the start of each indexer run. Not committed after the first successful shard publish |
 | `docs/feed.xml` | Atom feed of new titles and episodes |
 | `docs/` | Static dashboard published on GitHub Pages |
 | `llms.txt` | Schema notes and usage guidance for apps and language models |
 | `schema/` | JSON Schema files for the published catalog, stats, recent updates, and title records |
 | `AGENTS.md` | Guide for AI coding agents, LLM tools, and developers working with assistants |
 
-The dashboard reads the lightweight catalog, stats, recent updates, and per-title JSON from `docs/data/`. Those JSON files are duplicated from `data/` so GitHub Pages can serve them. The gzipped SQLite database is published on the rolling [`data-latest` release](https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz) and is not committed.
+The dashboard reads the sharded catalog, stats, recent updates, and slim per-title JSON from `docs/data/`. Full records live on the rolling [`data-latest` release](https://github.com/hfip/PrimeVideo-artwork-index/releases/tag/data-latest): `manifest.json`, `titles-<prefix>.json.gz`, and [`primevideo.sqlite.gz`](https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz). Each indexer run restores the previous full records from those shards before crawling. If the release is missing or corrupt, the run falls back to local `data/titles` while that directory is still present, and it refuses to publish a catalog that dropped more than 5% of titles.
 
 ## SQLite schema
 
@@ -82,7 +82,9 @@ Modes:
 - `auto`: continues `backfill` until discovery and indexing are complete, then switches to `daily`
 - `import-seeds`: fetches a public id list, keeps only Prime Video ids, and prepends unseen ids to the frontier in `data/state.json`
 - `shard` / `merge-shards`: index one slice of the pending frontier and combine shard outputs
-- `export`: regenerates JSON, SQLite, `llms.txt`, and `docs/feed.xml` from the current records
+- `export`: regenerates JSON, SQLite, release shards, `llms.txt`, and `docs/feed.xml` from the current records
+- `restore-titles`: restores full title records from local files or the `data-latest` release shards
+- `verify-release`: checks that the published release shards match the local export checksums
 - `validate`: checks exported JSON against `schema/` and confirms catalog, title-file, and stats counts agree
 
 Additional options: `--max-titles`, `--with-episodes`, `--no-episodes`, `--workers`, and `--time-budget-minutes`.
@@ -102,11 +104,12 @@ Published JSON Schema URLs:
 - [stats.schema.json](https://hfip.github.io/PrimeVideo-artwork-index/schema/stats.schema.json)
 - [recent.schema.json](https://hfip.github.io/PrimeVideo-artwork-index/schema/recent.schema.json)
 - [title.schema.json](https://hfip.github.io/PrimeVideo-artwork-index/schema/title.schema.json)
+- [release-manifest.schema.json](https://hfip.github.io/PrimeVideo-artwork-index/schema/release-manifest.schema.json)
 
 ## GitHub Actions
 
 - `seed-backfill.yml`: manual workflow that can import public discovery seeds, split the pending frontier across parallel shards, merge the shard outputs, validate, and commit to `main`. Shards upload progress in chunks, merge still runs if some shards fail, and `salvage_run_id` can merge artifacts from an earlier run. Rerun it to continue leftovers. Fetch failures stay retryable.
-- `update-index.yml`: runs at `00:30 Asia/Riyadh` (`21:30 UTC`) and, while the backfill is incomplete, also at `01:30`, `05:30`, `09:30`, `13:30`, and `17:30 UTC`. Each run resumes `data/state.json`, uses a 75-minute budget, commits progress, and queues the next run if the frontier is still open. After `discovery_complete: true`, extra slots exit and the `21:30 UTC` run switches to daily incremental updates. Manual runs accept `mode` and `max_titles`. Scheduled runs use `auto`. Listing-discovered titles are indexed before related-title BFS ids, already resolved aliases are not refetched, and a page fetched twice in one run is reused. It starts with a smoke check so blocking is visible. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. Before push it rebases onto the latest `main` with retries. The workflow pushes `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt` only when content actually changes. After export it runs `--mode validate`. If validation fails, the job writes the first errors to the step summary, skips the data commit and the SQLite release upload, and opens or comments on an `index-health` issue. After a successful validation it checks catalog health. If total titles fell by more than 5%, or the run saved 0 titles after a catalog already existed, publishing is skipped. After successful validation and health checks it uploads `primevideo.sqlite.gz` to the rolling `data-latest` GitHub Release. The next healthy run comments on an open health issue and closes it.
+- `update-index.yml`: runs at `00:30 Asia/Riyadh` (`21:30 UTC`) and, while the backfill is incomplete, also at `01:30`, `05:30`, `09:30`, `13:30`, and `17:30 UTC`. Each run restores previous full title records, resumes `data/state.json`, uses a 75-minute budget, commits progress, and queues the next run if the frontier is still open. After `discovery_complete: true`, extra slots exit and the `21:30 UTC` run switches to daily incremental updates. Manual runs accept `mode` and `max_titles`. Scheduled runs use `auto`. Listing-discovered titles are indexed before related-title BFS ids, already resolved aliases are not refetched, and a page fetched twice in one run is reused. It starts with a smoke check so blocking is visible. The job uses a 75-minute indexer budget, a 120-minute timeout, and a non-overlapping concurrency group. After export it runs `--mode validate`. If validation fails, the job writes the first errors to the step summary, skips the data commit and the release upload, and opens or comments on an `index-health` issue. After a successful validation it checks catalog health. If total titles fell by more than 5%, or the run saved 0 titles after a catalog already existed, publishing is skipped. After successful validation and health checks it uploads `primevideo.sqlite.gz`, `manifest.json`, and `titles-*.json.gz` to the rolling `data-latest` GitHub Release, verifies the published checksums, then commits `data/`, `docs/data/`, `docs/feed.xml`, `llms.txt`, and `docs/llms.txt` through the conflict-safe publish path. The first successful run after this layout change also stops tracking `data/titles` in git. The next healthy run comments on an open health issue and closes it.
 - `watchdog.yml`: every 6 hours (`17 */6 * * *`) and on manual dispatch, checks the last successful `update-index.yml` run through the GitHub API. If that successful run is more than 48 hours old, or none exists, the watchdog opens or comments on the existing `index-health` issue.
 - `ci.yml`: runs `pytest` and `--mode validate` against the committed data on pushes and pull requests.
 - `auto-merge.yml`: after `ci.yml` succeeds on a pull request, squash-merges eligible PRs into `main` when the author is the repository owner or a bot.

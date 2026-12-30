@@ -62,26 +62,9 @@ class PipelineError(RuntimeError):
 
 
 def load_existing_titles(data_dir: Path) -> dict[str, dict[str, Any]]:
-    titles: dict[str, dict[str, Any]] = {}
-    titles_dir = data_dir / "titles"
-    if titles_dir.exists():
-        for path in titles_dir.glob("*.json"):
-            try:
-                payload = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            if isinstance(payload, dict) and payload.get("id") is not None:
-                titles[str(payload["id"])] = payload
-    catalog_path = data_dir / "catalog.json"
-    if not titles and catalog_path.exists():
-        try:
-            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            catalog = {}
-        for item in catalog.get("titles") or []:
-            if item.get("id") is not None:
-                titles[str(item["id"])] = item
-    return titles
+    from primevideo_index.release_store import load_local_full_titles
+
+    return load_local_full_titles(data_dir / "titles")
 
 
 def stored_episode_rows(title: dict[str, Any]) -> int:
@@ -787,6 +770,12 @@ class Indexer:
             return result
         if mode == "import-seeds":
             return self.import_seeds()
+        if mode == "restore-titles":
+            return self.restore_titles()
+        if mode == "verify-release":
+            return self.verify_release()
+        if mode in {"shard", "merge-shards", "backfill", "daily", "auto", "export"}:
+            self.restore_titles()
         if mode == "shard":
             return self.run_shard()
         if mode == "merge-shards":
@@ -973,6 +962,26 @@ class Indexer:
             "observed_region": state.get("observed_region") or smoke.get("observed_region"),
             "rating_country": state.get("observed_rating_country") or smoke.get("rating_country"),
         }
+
+    def restore_titles(self) -> dict[str, Any]:
+        from primevideo_index.release_store import RestoreError, ensure_full_titles
+
+        try:
+            result = ensure_full_titles(self.settings.data_dir)
+        except RestoreError as exc:
+            raise PipelineError(str(exc)) from exc
+        result["mode"] = "restore-titles"
+        return result
+
+    def verify_release(self) -> dict[str, Any]:
+        from primevideo_index.release_store import RestoreError, verify_remote_release
+
+        try:
+            result = verify_remote_release(self.settings.data_dir / "release")
+        except RestoreError as exc:
+            raise PipelineError(str(exc)) from exc
+        result["mode"] = "verify-release"
+        return result
 
     def import_seeds(self) -> dict[str, Any]:
         from primevideo_index.seeds import SEED_INDEX_URL, SeedImportError, extract_seed_ids, fetch_seed_payload, import_seed_ids

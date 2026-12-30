@@ -20,18 +20,21 @@ This project stores publicly accessible metadata and reference URLs only. It doe
 
 ## Files
 
-Canonical generated JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: catalog, stats, recent updates, and per-title JSON. The gzipped SQLite database is generated locally and published as a GitHub Release asset, not committed.
+Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: sharded catalog, stats, recent updates, and slim per-title details. Full title records, checksummed shards, and the gzipped SQLite database are published on the rolling `data-latest` release and are not committed.
 
 | File | Purpose |
 | --- | --- |
 | `data/catalog.json` | Lightweight title index for search and filters |
+| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
 | `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
 | `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
 | `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz` | Gzipped normalized SQLite database |
+| `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/manifest.json` | Release shard list with SHA-256 checksums |
+| `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/titles-<prefix>.json.gz` | Full title records sharded by the first two id characters |
+| `docs/data/titles/<id>.json` | Slim dashboard details: descriptions, people, and episode summaries |
 | `docs/feed.xml` | Atom feed of new titles and episodes |
-| `data/titles/<id>.json` | Full title record with seasons and episodes |
-| `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, and title records |
+| `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, title records, and the release manifest |
 
 Current snapshot: 16821 titles, 298053 episodes, last updated 2026-12-30T02:56:51Z. Observed storefront region: NA.
 
