@@ -78,20 +78,33 @@ function catalogUrl(path, version) {
   return `${path}?v=${encodeURIComponent(version)}`;
 }
 
+const CATALOG_BATCH_SIZE = 4;
+
 async function loadCatalog(onPartial) {
   const manifest = await loadJson("data/catalog/index.json");
   const version = manifest.generated_at || "";
   const shards = manifest.shards || [];
   const titles = [];
-  for (let index = 0; index < shards.length; index += 1) {
-    const shard = await loadJson(catalogUrl(`data/catalog/${shards[index].file}`, version));
-    titles.push(...(shard.titles || []));
-    if (index === 0 && onPartial) onPartial(titles.slice(), false);
+  if (!shards.length) return { titles, complete: true };
+
+  const first = await loadJson(catalogUrl(`data/catalog/${shards[0].file}`, version), "default");
+  titles.push(...(first.titles || []));
+  if (onPartial) onPartial(titles.slice(), shards.length === 1);
+
+  for (let index = 1; index < shards.length; index += CATALOG_BATCH_SIZE) {
+    const batch = shards.slice(index, index + CATALOG_BATCH_SIZE);
+    const loaded = await Promise.all(
+      batch.map((shard) => loadJson(catalogUrl(`data/catalog/${shard.file}`, version), "default"))
+    );
+    for (const shard of loaded) {
+      titles.push(...(shard.titles || []));
+    }
+    if (onPartial) onPartial(titles.slice(), index + batch.length >= shards.length);
   }
   return { titles, complete: true };
 }
 
-async function loadJson(path, cache = "default") {
+async function loadJson(path, cache = "no-cache") {
   const response = await fetch(path, { cache });
   if (!response.ok) throw new Error(`تعذر تحميل ${path}`);
   return response.json();
