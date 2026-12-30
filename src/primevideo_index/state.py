@@ -102,8 +102,11 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
     compacted = {key: value for key, value in state.items() if not str(key).startswith("_")}
     compacted["listing_ids"] = sorted({str(x) for x in state.get("listing_ids") or []})
     compacted["pending_index_ids"] = [str(x) for x in state.get("pending_index_ids") or []]
+    episode_ids = {str(x) for x in state.get("_episode_ids") or []}
     compacted["resolved_ids"] = {
-        str(k): str(v) if v else "" for k, v in (state.get("resolved_ids") or {}).items()
+        str(k): str(v) if v else ""
+        for k, v in (state.get("resolved_ids") or {}).items()
+        if str(k) not in episode_ids
     }
     titles = {}
     for key, meta in (state.get("titles") or {}).items():

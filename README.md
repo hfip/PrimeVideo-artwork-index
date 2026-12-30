@@ -31,6 +31,7 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 | `data/catalog.json` | Full compact title index for search and filters |
 | `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
 | `docs/data/titles/<id>.json` | Compact title details for the dashboard: descriptions, people, and episode summaries |
+| `docs/data/catalog/` | Sharded dashboard search index. `docs/data/catalog.json` is not published |
 | `data/recent.json` | Recently added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, episode totals, artwork coverage, observed region, and last update time |
 | `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |

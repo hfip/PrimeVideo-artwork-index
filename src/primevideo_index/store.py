@@ -502,6 +502,9 @@ def compact_catalog_entry(entry: dict[str, Any]) -> dict[str, Any]:
         "episode_count",
         "primevideo_url",
         "recent",
+        "artwork_complete",
+        "first_seen",
+        "gti",
     )
     return {key: entry.get(key) for key in keep}
 
@@ -629,6 +632,13 @@ def export_outputs(
     write_release_shards(data_dir / "release", titles, generated_at)
     write_json(data_dir / "recent.json", recent)
     write_json(data_dir / "stats.json", stats)
+    episode_ids = []
+    for title in titles:
+        for season in title.get("seasons") or []:
+            for episode in season.get("episodes") or []:
+                if episode.get("id"):
+                    episode_ids.append(str(episode["id"]))
+    state["_episode_ids"] = episode_ids
     compacted = compact_state(state)
     state.clear()
     state.update(compacted)
@@ -650,8 +660,11 @@ def export_outputs(
     if not docs_llms_path.exists() or docs_llms_path.read_text(encoding="utf-8") != llms:
         docs_llms_path.write_text(llms, encoding="utf-8")
 
-    for name in ("catalog.json", "recent.json", "stats.json"):
+    for name in ("recent.json", "stats.json"):
         shutil.copy2(data_dir / name, docs_data_dir / name)
+    stale_catalog = docs_data_dir / "catalog.json"
+    if stale_catalog.exists():
+        stale_catalog.unlink()
     docs_catalog_dir = docs_data_dir / "catalog"
     docs_catalog_dir.mkdir(parents=True, exist_ok=True)
     gzip_file(data_dir / "primevideo.sqlite", data_dir / "primevideo.sqlite.gz")
