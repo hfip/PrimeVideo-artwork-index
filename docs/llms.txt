@@ -33,7 +33,7 @@ Canonical generated JSON lives in `data/`. GitHub Pages reads a mirror from `doc
 | `data/titles/<id>.json` | Full title record with seasons and episodes |
 | `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, and title records |
 
-Current snapshot: 16821 titles, 298053 episodes, last updated 2026-12-30T00:33:18Z. Observed storefront region: NA.
+Current snapshot: 16821 titles, 298053 episodes, last updated 2026-12-30T02:41:49Z. Observed storefront region: NA.
 
 ## JSON Schema
 

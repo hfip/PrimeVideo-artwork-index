@@ -79,6 +79,11 @@ def test_export_writes_json_sqlite_feed_and_validates(tmp_path: Path):
     assert catalog["count"] == 1
     assert catalog["titles"][0]["id"] == "0M1QP2ZSCW1HZOHASFENK2P9ZM"
     assert (docs_data / "catalog.json").exists()
+    assert (docs_data / "catalog" / "index.json").exists()
+    slim = json.loads((docs_data / "titles" / "0M1QP2ZSCW1HZOHASFENK2P9ZM.json").read_text(encoding="utf-8"))
+    assert "seasons" in slim
+    assert "artwork" not in slim
+    assert (data_dir / "release" / "manifest.json").exists()
     assert (root / "docs" / "feed.xml").exists()
     assert (root / "llms.txt").exists()
     db = data_dir / "primevideo.sqlite"

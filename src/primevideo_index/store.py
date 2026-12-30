@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import shutil
 import sqlite3
@@ -471,6 +472,120 @@ Code is released under the MIT license. Any takedown or removal requests will be
 """
 
 
+def catalog_shard_key(title_id: str) -> str:
+    text = "".join(ch for ch in str(title_id).lower() if ch.isalnum())
+    return (text[:2] or "xx")
+
+
+def compact_catalog_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    keep = (
+        "id",
+        "type",
+        "type_ar",
+        "title_ar",
+        "title_en",
+        "year",
+        "genres",
+        "rating",
+        "imdb_score",
+        "available",
+        "poster",
+        "poster_fallback",
+        "logo",
+        "logo_png",
+        "logo_fallback",
+        "backdrop",
+        "backdrop_fallback",
+        "has_poster",
+        "has_logo",
+        "has_backdrop",
+        "episode_count",
+        "primevideo_url",
+        "recent",
+    )
+    return {key: entry.get(key) for key in keep}
+
+
+def slim_title_detail(title: dict[str, Any]) -> dict[str, Any]:
+    seasons = []
+    for season in title.get("seasons") or []:
+        episodes = []
+        for episode in season.get("episodes") or []:
+            episodes.append(
+                {
+                    "id": episode.get("id"),
+                    "number": episode.get("number"),
+                    "title_ar": episode.get("title_ar"),
+                    "title_en": episode.get("title_en"),
+                    "duration": episode.get("duration"),
+                    "url": episode.get("url"),
+                }
+            )
+        seasons.append(
+            {
+                "season_number": season.get("season_number"),
+                "title_ar": season.get("title_ar"),
+                "episode_count": season.get("episode_count") or len(episodes),
+                "episodes_partial": season.get("episodes_partial"),
+                "episodes": episodes,
+            }
+        )
+    return {
+        "id": title.get("id"),
+        "description_ar": title.get("description_ar"),
+        "description_en": title.get("description_en"),
+        "people": title.get("people") or [],
+        "seasons": seasons,
+    }
+
+
+def write_catalog_shards(directory: Path, entries: list[dict[str, Any]], generated_at: str) -> dict[str, Any]:
+    directory.mkdir(parents=True, exist_ok=True)
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for entry in entries:
+        grouped.setdefault(catalog_shard_key(str(entry.get("id") or "")), []).append(compact_catalog_entry(entry))
+    shards = []
+    for key in sorted(grouped):
+        filename = f"{key}.json"
+        payload = {"generated_at": generated_at, "shard": key, "count": len(grouped[key]), "titles": grouped[key]}
+        write_json(directory / filename, payload, compact=True)
+        shards.append({"id": key, "file": filename, "count": len(grouped[key])})
+    manifest = {"generated_at": generated_at, "count": len(entries), "shards": shards}
+    write_json(directory / "index.json", manifest, compact=True)
+    for stale in directory.glob("*.json"):
+        if stale.name != "index.json" and stale.stem not in grouped:
+            stale.unlink()
+    return manifest
+
+
+def write_release_shards(release_dir: Path, titles: list[dict[str, Any]], generated_at: str) -> dict[str, Any]:
+    if release_dir.exists():
+        shutil.rmtree(release_dir)
+    release_dir.mkdir(parents=True, exist_ok=True)
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for title in titles:
+        grouped.setdefault(catalog_shard_key(str(title.get("id") or "")), []).append(title)
+    shards = []
+    for key in sorted(grouped):
+        name = f"titles-{key}.json.gz"
+        raw = json.dumps(grouped[key], ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        path = release_dir / name
+        with gzip.open(path, "wb", compresslevel=9) as handle:
+            handle.write(raw)
+        shards.append(
+            {
+                "prefix": key,
+                "name": name,
+                "count": len(grouped[key]),
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "bytes": path.stat().st_size,
+            }
+        )
+    manifest = {"generated_at": generated_at, "shards": shards}
+    write_json(release_dir / "manifest.json", manifest, compact=True)
+    return manifest
+
+
 def export_outputs(
     *,
     data_dir: Path,
@@ -509,6 +624,9 @@ def export_outputs(
     docs_titles_dir.mkdir(parents=True, exist_ok=True)
 
     write_json(data_dir / "catalog.json", catalog, compact=True)
+    catalog_manifest = write_catalog_shards(data_dir / "catalog", catalog_titles, generated_at)
+    write_catalog_shards(docs_data_dir / "catalog", catalog_titles, generated_at)
+    write_release_shards(data_dir / "release", titles, generated_at)
     write_json(data_dir / "recent.json", recent)
     write_json(data_dir / "stats.json", stats)
     compacted = compact_state(state)
@@ -534,6 +652,8 @@ def export_outputs(
 
     for name in ("catalog.json", "recent.json", "stats.json"):
         shutil.copy2(data_dir / name, docs_data_dir / name)
+    docs_catalog_dir = docs_data_dir / "catalog"
+    docs_catalog_dir.mkdir(parents=True, exist_ok=True)
     gzip_file(data_dir / "primevideo.sqlite", data_dir / "primevideo.sqlite.gz")
     write_feed(
         root / "docs" / "feed.xml",
@@ -545,11 +665,12 @@ def export_outputs(
         stale_path = docs_data_dir / stale
         if stale_path.exists():
             stale_path.unlink()
-    for path in titles_dir.glob("*.json"):
-        dest = docs_titles_dir / path.name
-        if dest.exists() and dest.read_bytes() == path.read_bytes():
-            continue
-        shutil.copy2(path, dest)
+    titles_by_id = {str(title.get("id")): title for title in titles if title.get("id")}
+    for title_id, title in titles_by_id.items():
+        write_json(docs_titles_dir / f"{title_id}.json", slim_title_detail(title), compact=True)
+    for stale in docs_titles_dir.glob("*.json"):
+        if stale.stem not in titles_by_id:
+            stale.unlink()
 
     schema_dir = root / "schema"
     docs_schema_dir = root / "docs" / "schema"
