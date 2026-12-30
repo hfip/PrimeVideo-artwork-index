@@ -166,7 +166,7 @@ jobs:
           exit 1
 
       - name: Continue unfinished backfill
-        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' }}
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

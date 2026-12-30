@@ -20,6 +20,22 @@ def clean_text(value: Any) -> str:
     return SPACES.sub(" ", text).strip()
 
 
+_QUOTE_PAIRS = {
+    '"': '"',
+    "'": "'",
+    "“": "”",
+    "‘": "’",
+    "«": "»",
+}
+
+
+def strip_wrapping_quotes(value: Any) -> str:
+    text = clean_text(value)
+    if len(text) >= 2 and _QUOTE_PAIRS.get(text[0]) == text[-1]:
+        return text[1:-1].strip()
+    return text
+
+
 def clean_person_name(value: Any) -> str:
     text = clean_text(value)
     if text.lower().endswith(" null"):

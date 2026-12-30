@@ -5,7 +5,13 @@ from typing import Any
 
 from primevideo_index.artwork import extract_detail_images, merge_artwork
 from primevideo_index.hydration import detail_states
-from primevideo_index.textutil import clean_text, extract_detail_id, primevideo_detail_url, year_from_date
+from primevideo_index.textutil import (
+    clean_text,
+    extract_detail_id,
+    primevideo_detail_url,
+    strip_wrapping_quotes,
+    year_from_date,
+)
 
 RUNTIME_RE = re.compile(
     r"(?:(\d+)\s*(?:h|hr|hrs|hour|hours|س))\s*(?:(\d+)\s*(?:m|min|mins|minute|minutes|د))?"
@@ -236,8 +242,8 @@ def parse_detail_page(payload: dict[str, Any], *, language: str) -> dict[str, An
         "title_type": title_type,
         "entity_type": entity_type,
         "type": catalog_type,
-        "title": clean_text(header.get("title") or ""),
-        "parent_title": clean_text(header.get("parentTitle") or "") or None,
+        "title": strip_wrapping_quotes(header.get("title") or ""),
+        "parent_title": strip_wrapping_quotes(header.get("parentTitle") or "") or None,
         "synopsis": clean_text(header.get("synopsis") or "") or None,
         "year": year_from_date(header.get("releaseYear") or header.get("releaseDate")),
         "release_date": clean_text(header.get("releaseDate") or "") or None,

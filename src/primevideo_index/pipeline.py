@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -44,6 +45,7 @@ from primevideo_index.state import (
     mark_gap_attempt,
     mark_listing_unavailable,
     push_recent,
+    unavailable_retry_due,
     queue_title_refresh,
     save_state,
     utc_now,
@@ -89,8 +91,6 @@ def stored_episode_rows(title: dict[str, Any]) -> int:
 def title_has_gap(title: dict[str, Any]) -> bool:
     art = title.get("artwork") or {}
     if not (art.get("poster") or title.get("poster")):
-        return True
-    if not (art.get("logo") or title.get("logo")):
         return True
     if not str(title.get("title_ar") or "").strip():
         return True
@@ -158,6 +158,7 @@ class Indexer:
         self._deadline = None if minutes <= 0 else self._run_started + (minutes * 60.0)
         self.time_budget_hit = False
         self._page_cache: dict[str, str] = {}
+        self._page_cache_lock = threading.Lock()
         self.marked_unavailable_ids: list[str] = []
         self.observed_region: str | None = None
         self.observed_rating_country: str | None = None
@@ -189,17 +190,19 @@ class Indexer:
         if not self.robots.allowed(url):
             raise PipelineError(f"robots.txt disallows {url}")
         profile = LANGUAGE_PROFILES[language]
-        cached = self._page_cache.get(url)
-        if cached is not None:
-            return cached
+        with self._page_cache_lock:
+            cached = self._page_cache.get(url)
+            if cached is not None:
+                return cached
         try:
             html = self.client.get_text(url, headers={"Accept-Language": profile["accept_language"]})
         except HttpError as exc:
             raise PipelineError(f"Unable to fetch {url} ({exc.status}).") from exc
-        self._page_cache[url] = html
-        if len(self._page_cache) > 8:
-            self._page_cache.clear()
+        with self._page_cache_lock:
             self._page_cache[url] = html
+            if len(self._page_cache) > 8:
+                self._page_cache.clear()
+                self._page_cache[url] = html
         return html
 
     def fetch_payload(self, url: str, *, language: str) -> tuple[dict[str, Any], dict[str, str]]:
@@ -446,7 +449,7 @@ class Indexer:
         known_ids: set[str] | None = None,
     ) -> dict[str, Any] | None:
         detail_en, related_en = self._fetch_detail(listing_id, "en")
-        canonical = str((detail_en or {}).get("id") or "")
+        canonical = str((detail_en or {}).get("compact_id") or (detail_en or {}).get("id") or "")
         if canonical and known_ids and canonical in known_ids and canonical != listing_id:
             return {
                 "id": canonical,
@@ -521,6 +524,9 @@ class Indexer:
             canonical = resolved.get(listing_id)
             if canonical and canonical in existing:
                 # Alias or season of a title already stored. Do not refetch it.
+                continue
+            if not unavailable_retry_due(state, listing_id):
+                remaining.append(listing_id)
                 continue
             if limit is not None and len(selected) >= limit:
                 remaining.append(listing_id)
@@ -1072,7 +1078,8 @@ class Indexer:
             for related_id in related:
                 if len(related_id) >= 20 and related_id not in report["related_ids"]:
                     report["related_ids"].append(related_id)
-            self._page_cache.clear()
+            with self._page_cache_lock:
+                self._page_cache.clear()
             checkpoint()
         checkpoint()
         report["mode"] = "shard"
@@ -1086,6 +1093,7 @@ class Indexer:
         existing = load_existing_titles(self.settings.data_dir)
         titles_dir = self.settings.data_dir / "titles"
         titles_dir.mkdir(parents=True, exist_ok=True)
+        known_before = set(existing)
         resolved = state.setdefault("resolved_ids", {})
         related_ids: list[str] = []
         failed: dict[str, str] = {}
@@ -1101,6 +1109,25 @@ class Indexer:
                     write_json(titles_dir / f"{title_id}.json", record, compact=True)
                     existing[title_id] = record
                     copied += 1
+                    now = utc_now()
+                    if title_id not in known_before:
+                        record["first_seen"] = mark_first_seen(state, title_id, now)
+                        push_recent(
+                            state,
+                            {
+                                "id": title_id,
+                                "kind": "title",
+                                "type": record.get("type"),
+                                "title_ar": record.get("title_ar"),
+                                "title_en": record.get("title_en"),
+                                "detected_at": now,
+                                "message_ar": "عنوان جديد أُضيف إلى الفهرس",
+                            },
+                        )
+                        write_json(titles_dir / f"{title_id}.json", record, compact=True)
+                        known_before.add(title_id)
+                    else:
+                        mark_first_seen(state, title_id, record.get("first_seen") or now)
             for listing_id, title_id in (report.get("resolved") or {}).items():
                 resolved[str(listing_id)] = str(title_id)
             for listing_id, reason in (report.get("failed") or {}).items():
@@ -1135,7 +1162,19 @@ class Indexer:
             "seed_failed": failed_seeds,
             "failures": dict(list(failed.items())[:200]),
         }
+        titles_meta = state.setdefault("titles", {})
+        for title_id, record in existing.items():
+            titles_meta[title_id] = {
+                "id": title_id,
+                "type": record.get("type"),
+                "title": record.get("title_ar") or record.get("title_en"),
+                "listing_ids": record.get("listing_ids") or [title_id],
+                "indexed": True,
+            }
+            if title_id not in (state.get("first_seen") or {}):
+                mark_first_seen(state, title_id, record.get("first_seen") or utc_now())
         titles = list(existing.values())
+        sync_unavailable_ids(state, titles)
         exported = export_outputs(
             data_dir=self.settings.data_dir,
             docs_data_dir=self.settings.docs_data_dir,
