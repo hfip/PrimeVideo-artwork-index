@@ -78,7 +78,8 @@ def test_export_writes_json_sqlite_feed_and_validates(tmp_path: Path):
     catalog = json.loads((data_dir / "catalog.json").read_text(encoding="utf-8"))
     assert catalog["count"] == 1
     assert catalog["titles"][0]["id"] == "0M1QP2ZSCW1HZOHASFENK2P9ZM"
-    assert (docs_data / "catalog.json").exists()
+    assert not (docs_data / "catalog.json").exists()
+    assert (data_dir / "catalog.json").exists()
     assert (docs_data / "catalog" / "index.json").exists()
     slim = json.loads((docs_data / "titles" / "0M1QP2ZSCW1HZOHASFENK2P9ZM.json").read_text(encoding="utf-8"))
     assert "seasons" in slim

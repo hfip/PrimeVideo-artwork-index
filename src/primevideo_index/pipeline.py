@@ -822,6 +822,13 @@ class Indexer:
             for listing_id in (state.get("pending_index_ids") or [])
             if not (resolved.get(str(listing_id)) and resolved.get(str(listing_id)) in existing)
         ]
+        episode_ids = []
+        for record in existing.values():
+            for season in record.get("seasons") or []:
+                for episode in season.get("episodes") or []:
+                    if episode.get("id"):
+                        episode_ids.append(str(episode["id"]))
+        state["_episode_ids"] = episode_ids
         previous_fingerprint = state.get("fingerprint")
         episodes_before = sum(int(title.get("episode_count") or 0) for title in existing.values())
         unavailable_before = set(str(x) for x in state.get("unavailable_ids") or [])

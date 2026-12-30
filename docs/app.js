@@ -73,21 +73,25 @@ function catalogSearchText(item) {
   );
 }
 
-async function loadCatalog() {
-  try {
-    const manifest = await loadJson("data/catalog/index.json", "no-cache");
-    const shards = await Promise.all(
-      (manifest.shards || []).map((shard) => loadJson(`data/catalog/${shard.file}`, "no-cache"))
-    );
-    return {
-      titles: shards.flatMap((shard) => shard.titles || []),
-    };
-  } catch {
-    return loadJson("data/catalog.json", "no-cache");
-  }
+function catalogUrl(path, version) {
+  if (!version) return path;
+  return `${path}?v=${encodeURIComponent(version)}`;
 }
 
-async function loadJson(path, cache = "no-store") {
+async function loadCatalog(onPartial) {
+  const manifest = await loadJson("data/catalog/index.json");
+  const version = manifest.generated_at || "";
+  const shards = manifest.shards || [];
+  const titles = [];
+  for (let index = 0; index < shards.length; index += 1) {
+    const shard = await loadJson(catalogUrl(`data/catalog/${shards[index].file}`, version));
+    titles.push(...(shard.titles || []));
+    if (index === 0 && onPartial) onPartial(titles.slice(), false);
+  }
+  return { titles, complete: true };
+}
+
+async function loadJson(path, cache = "default") {
   const response = await fetch(path, { cache });
   if (!response.ok) throw new Error(`تعذر تحميل ${path}`);
   return response.json();
@@ -365,25 +369,28 @@ function renderAll() {
 
 async function boot() {
   try {
-    const [catalog, stats, recent] = await Promise.all([
-      loadCatalog(),
+    const [stats, recent] = await Promise.all([
       loadJson("data/stats.json"),
       loadJson("data/recent.json"),
     ]);
-    state.titles = (catalog.titles || []).map((item) => {
-      item._search = catalogSearchText(item);
-      return item;
-    });
     state.stats = stats || {};
     state.updates = recent.items || recent.updates || [];
     state.recentIds = new Set(
       state.updates.filter((item) => item.kind === "title").map((item) => item.id).filter(Boolean)
     );
-    fillSelect(
-      els.genreFilter,
-      new Set(state.titles.flatMap((item) => item.genres || []).filter(Boolean))
-    );
-    renderAll();
+    const applyTitles = (titles) => {
+      state.titles = titles.map((item) => {
+        item._search = catalogSearchText(item);
+        return item;
+      });
+      fillSelect(
+        els.genreFilter,
+        new Set(state.titles.flatMap((item) => item.genres || []).filter(Boolean))
+      );
+      renderAll();
+    };
+    const catalog = await loadCatalog((partial) => applyTitles(partial));
+    applyTitles(catalog.titles || []);
   } catch (error) {
     els.modeBanner.textContent = error.message;
   }
