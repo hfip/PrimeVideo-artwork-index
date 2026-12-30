@@ -9,7 +9,8 @@ def test_seed_backfill_workflow_shards_and_merges():
     assert "mode import-seeds" in text or "--mode import-seeds" in text
     assert "--mode shard" in text
     assert "--mode merge-shards" in text
-    assert "git pull --rebase origin main" in text
+    assert "primevideo_index.publish" in text
+    assert "git pull --rebase origin main" not in text
     assert "primevideo.sqlite.gz" in text
     assert "salvage_run_id" in text
     assert "!cancelled()" in text

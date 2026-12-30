@@ -275,17 +275,7 @@ jobs:
             echo "No file changes."
             exit 0
           fi
-          git commit -m "Merge sharded Prime Video seed backfill"
-          for attempt in 1 2 3 4 5; do
-            if git pull --rebase origin main && git push origin HEAD:main; then
-              exit 0
-            fi
-            git rebase --abort >/dev/null 2>&1 || true
-            echo "Push attempt ${attempt} failed; retrying after rebase."
-            sleep $((attempt * 5))
-          done
-          echo "Unable to push merged catalog after retries."
-          exit 1
+          python -m primevideo_index.publish "Merge sharded Prime Video seed backfill"
 
       - name: Publish SQLite release asset
         env:
@@ -388,17 +378,7 @@ jobs:
             echo "No file changes."
             exit 0
           fi
-          git commit -m "Salvage sharded Prime Video seed backfill"
-          for attempt in 1 2 3 4 5; do
-            if git pull --rebase origin main && git push origin HEAD:main; then
-              exit 0
-            fi
-            git rebase --abort >/dev/null 2>&1 || true
-            echo "Push attempt ${attempt} failed; retrying after rebase."
-            sleep $((attempt * 5))
-          done
-          echo "Unable to push salvaged catalog after retries."
-          exit 1
+          python -m primevideo_index.publish "Salvage sharded Prime Video seed backfill"
 
       - name: Publish SQLite release asset
         env:

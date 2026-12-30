@@ -153,17 +153,7 @@ jobs:
             echo "No meaningful catalog changes."
             exit 0
           fi
-          git commit -m "Update Prime Video artwork index"
-          for attempt in 1 2 3 4 5; do
-            if git pull --rebase origin main && git push origin HEAD:main; then
-              exit 0
-            fi
-            git rebase --abort >/dev/null 2>&1 || true
-            echo "Push attempt ${attempt} failed; retrying after rebase."
-            sleep $((attempt * 5))
-          done
-          echo "Unable to push catalog update after retries."
-          exit 1
+          python -m primevideo_index.publish "Update Prime Video artwork index"
 
       - name: Continue unfinished backfill
         if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
