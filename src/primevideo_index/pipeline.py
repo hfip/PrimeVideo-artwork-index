@@ -814,6 +814,9 @@ class Indexer:
             for season in record.get("seasons") or []:
                 if season.get("id"):
                     resolved[str(season["id"])] = title_id
+                for episode in season.get("episodes") or []:
+                    if episode.get("id"):
+                        resolved[str(episode["id"])] = title_id
         state["pending_index_ids"] = [
             listing_id
             for listing_id in (state.get("pending_index_ids") or [])
@@ -1106,7 +1109,6 @@ class Indexer:
                 for title_path in shard_titles.glob("*.json"):
                     record = json.loads(title_path.read_text(encoding="utf-8"))
                     title_id = str(record.get("id") or title_path.stem)
-                    write_json(titles_dir / f"{title_id}.json", record, compact=True)
                     existing[title_id] = record
                     copied += 1
                     now = utc_now()
@@ -1124,10 +1126,10 @@ class Indexer:
                                 "message_ar": "عنوان جديد أُضيف إلى الفهرس",
                             },
                         )
-                        write_json(titles_dir / f"{title_id}.json", record, compact=True)
                         known_before.add(title_id)
                     else:
                         mark_first_seen(state, title_id, record.get("first_seen") or now)
+                    write_json(titles_dir / f"{title_id}.json", record, compact=True)
             for listing_id, title_id in (report.get("resolved") or {}).items():
                 resolved[str(listing_id)] = str(title_id)
             for listing_id, reason in (report.get("failed") or {}).items():
@@ -1136,6 +1138,13 @@ class Indexer:
             leftover.extend(str(x) for x in (report.get("retryable") or {}))
             related_ids.extend(str(x) for x in report.get("related_ids") or [])
 
+        for title_id, record in existing.items():
+            for season in record.get("seasons") or []:
+                if season.get("id"):
+                    resolved[str(season["id"])] = title_id
+                for episode in season.get("episodes") or []:
+                    if episode.get("id"):
+                        resolved[str(episode["id"])] = title_id
         pending = []
         seen = set()
         for listing_id in list(state.get("pending_index_ids") or []) + related_ids + leftover:

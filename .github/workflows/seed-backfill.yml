@@ -302,6 +302,10 @@ jobs:
               --latest=false
           fi
           gh release upload data-latest data/primevideo.sqlite.gz --clobber
+          if [ -f data/release/manifest.json ]; then
+            gh release upload data-latest data/release/manifest.json --clobber
+            gh release upload data-latest data/release/titles-*.json.gz --clobber
+          fi
 
       - name: Report shard failures
         if: ${{ needs.index.result != 'success' }}
@@ -411,3 +415,7 @@ jobs:
               --latest=false
           fi
           gh release upload data-latest data/primevideo.sqlite.gz --clobber
+          if [ -f data/release/manifest.json ]; then
+            gh release upload data-latest data/release/manifest.json --clobber
+            gh release upload data-latest data/release/titles-*.json.gz --clobber
+          fi

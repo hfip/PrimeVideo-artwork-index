@@ -28,12 +28,15 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 
 | File | Contents |
 | --- | --- |
-| `data/catalog.json` | Lightweight title index for search and filters |
+| `data/catalog.json` | Full compact title index for search and filters |
+| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
+| `docs/data/titles/<id>.json` | Compact title details for the dashboard: descriptions, people, and episode summaries |
 | `data/recent.json` | Recently added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, episode totals, artwork coverage, observed region, and last update time |
 | `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
 | `data/primevideo.sqlite.gz` | Gzipped relational database after `VACUUM`, generated locally and published as a release asset. Not committed. Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people` |
-| `data/titles/<id>.json` | Full title record with seasons and episodes |
+| `data/titles/<id>.json` | Full title record with seasons and episodes, kept in git for the indexer |
+| `data-latest` release `titles-<prefix>.json.gz` | Full title records sharded by the first two id characters, with SHA-256 checksums in `manifest.json` |
 | `docs/feed.xml` | Atom feed of new titles and episodes |
 | `docs/` | Static dashboard published on GitHub Pages |
 | `llms.txt` | Schema notes and usage guidance for apps and language models |

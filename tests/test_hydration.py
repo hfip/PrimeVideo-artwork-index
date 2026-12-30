@@ -97,3 +97,15 @@ def test_extract_related_detail_ids_from_links():
         }
     }
     assert "0RELATEDTITLEID0001" in extract_related_detail_ids(payload)
+
+
+def test_extract_related_detail_ids_skips_episodes():
+    payload = {
+        "entities": [
+            {"entityType": "Episode", "titleID": "0EPISODETITLEID00000001"},
+            {"entityType": "Movie", "titleID": "0MOVIETITLEID000000001"},
+        ]
+    }
+    found = extract_related_detail_ids(payload)
+    assert "0MOVIETITLEID000000001" in found
+    assert "0EPISODETITLEID00000001" not in found

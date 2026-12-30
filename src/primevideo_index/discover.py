@@ -280,6 +280,9 @@ def extract_related_detail_ids(payload: dict[str, Any]) -> list[str]:
 
     def walk(obj: Any) -> None:
         if isinstance(obj, dict):
+            entity_type = str(obj.get("entityType") or obj.get("titleType") or "").strip().lower()
+            if entity_type in {"episode", "trailer", "bonus content"}:
+                return
             for key, value in obj.items():
                 if key in {"url", "seasonLink", "link"} and isinstance(value, str):
                     add(extract_detail_id(value))

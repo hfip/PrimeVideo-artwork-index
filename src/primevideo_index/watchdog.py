@@ -93,7 +93,7 @@ def latest_successful_updated_at(runs: Sequence[Mapping[str, Any]] | None) -> st
             stamps.append(str(value))
     if not stamps:
         return None
-    return max(stamps)
+    return max(stamps, key=parse_github_time)
 
 
 def stale_issue_body(

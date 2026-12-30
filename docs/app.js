@@ -73,6 +73,20 @@ function catalogSearchText(item) {
   );
 }
 
+async function loadCatalog() {
+  try {
+    const manifest = await loadJson("data/catalog/index.json", "no-cache");
+    const shards = await Promise.all(
+      (manifest.shards || []).map((shard) => loadJson(`data/catalog/${shard.file}`, "no-cache"))
+    );
+    return {
+      titles: shards.flatMap((shard) => shard.titles || []),
+    };
+  } catch {
+    return loadJson("data/catalog.json", "no-cache");
+  }
+}
+
 async function loadJson(path, cache = "no-store") {
   const response = await fetch(path, { cache });
   if (!response.ok) throw new Error(`تعذر تحميل ${path}`);
@@ -352,7 +366,7 @@ function renderAll() {
 async function boot() {
   try {
     const [catalog, stats, recent] = await Promise.all([
-      loadJson("data/catalog.json", "no-cache"),
+      loadCatalog(),
       loadJson("data/stats.json"),
       loadJson("data/recent.json"),
     ]);
