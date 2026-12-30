@@ -97,6 +97,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
 
+      - name: Restore previous full title records
+        run: python -m primevideo_index --mode restore-titles --json
+
       - name: Download prepared crawl state
         uses: actions/download-artifact@v4
         with:
@@ -225,6 +228,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
 
+      - name: Restore previous full title records
+        run: python -m primevideo_index --mode restore-titles --json
+
       - name: Download prepared state and shard outputs
         uses: actions/download-artifact@v4
         with:
@@ -266,6 +272,32 @@ jobs:
       - name: Validate exported index
         run: python -m primevideo_index --mode validate --json
 
+      - name: Publish SQLite and title release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/primevideo.sqlite.gz ]; then
+            echo "Missing data/primevideo.sqlite.gz"
+            exit 1
+          fi
+          if [ ! -f data/release/manifest.json ]; then
+            echo "Missing data/release/manifest.json"
+            exit 1
+          fi
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest \
+              --title "Latest index data" \
+              --notes "Rolling snapshot of full title shards, the gzipped SQLite database, and a checksum manifest." \
+              --latest=false
+          fi
+          gh release upload data-latest data/primevideo.sqlite.gz --clobber
+          gh release upload data-latest data/release/manifest.json --clobber
+          gh release upload data-latest data/release/titles-*.json.gz --clobber
+          python -m primevideo_index --mode verify-release --json
+
+      - name: Stop tracking full title records in git
+        run: git rm -r --cached --ignore-unmatch data/titles
+
       - name: Commit merged catalog
         run: |
           git config user.name "github-actions[bot]"
@@ -276,26 +308,6 @@ jobs:
             exit 0
           fi
           python -m primevideo_index.publish "Merge sharded Prime Video seed backfill"
-
-      - name: Publish SQLite release asset
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ ! -f data/primevideo.sqlite.gz ]; then
-            echo "Missing data/primevideo.sqlite.gz"
-            exit 1
-          fi
-          if ! gh release view data-latest >/dev/null 2>&1; then
-            gh release create data-latest \
-              --title "Latest index data" \
-              --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
-              --latest=false
-          fi
-          gh release upload data-latest data/primevideo.sqlite.gz --clobber
-          if [ -f data/release/manifest.json ]; then
-            gh release upload data-latest data/release/manifest.json --clobber
-            gh release upload data-latest data/release/titles-*.json.gz --clobber
-          fi
 
       - name: Report shard failures
         if: ${{ needs.index.result != 'success' }}
@@ -320,6 +332,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .
+
+      - name: Restore previous full title records
+        run: python -m primevideo_index --mode restore-titles --json
 
       - name: Download artifacts from the earlier run
         uses: actions/download-artifact@v4
@@ -369,6 +384,32 @@ jobs:
       - name: Validate exported index
         run: python -m primevideo_index --mode validate --json
 
+      - name: Publish SQLite and title release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/primevideo.sqlite.gz ]; then
+            echo "Missing data/primevideo.sqlite.gz"
+            exit 1
+          fi
+          if [ ! -f data/release/manifest.json ]; then
+            echo "Missing data/release/manifest.json"
+            exit 1
+          fi
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest \
+              --title "Latest index data" \
+              --notes "Rolling snapshot of full title shards, the gzipped SQLite database, and a checksum manifest." \
+              --latest=false
+          fi
+          gh release upload data-latest data/primevideo.sqlite.gz --clobber
+          gh release upload data-latest data/release/manifest.json --clobber
+          gh release upload data-latest data/release/titles-*.json.gz --clobber
+          python -m primevideo_index --mode verify-release --json
+
+      - name: Stop tracking full title records in git
+        run: git rm -r --cached --ignore-unmatch data/titles
+
       - name: Commit merged catalog
         run: |
           git config user.name "github-actions[bot]"
@@ -379,23 +420,3 @@ jobs:
             exit 0
           fi
           python -m primevideo_index.publish "Salvage sharded Prime Video seed backfill"
-
-      - name: Publish SQLite release asset
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ ! -f data/primevideo.sqlite.gz ]; then
-            echo "Missing data/primevideo.sqlite.gz"
-            exit 1
-          fi
-          if ! gh release view data-latest >/dev/null 2>&1; then
-            gh release create data-latest \
-              --title "Latest index data" \
-              --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
-              --latest=false
-          fi
-          gh release upload data-latest data/primevideo.sqlite.gz --clobber
-          if [ -f data/release/manifest.json ]; then
-            gh release upload data-latest data/release/manifest.json --clobber
-            gh release upload data-latest data/release/titles-*.json.gz --clobber
-          fi

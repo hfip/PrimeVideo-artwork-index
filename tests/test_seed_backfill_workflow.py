@@ -12,6 +12,9 @@ def test_seed_backfill_workflow_shards_and_merges():
     assert "primevideo_index.publish" in text
     assert "git pull --rebase origin main" not in text
     assert "primevideo.sqlite.gz" in text
+    assert "restore-titles" in text
+    assert "verify-release" in text
+    assert "git rm -r --cached --ignore-unmatch data/titles" in text
     assert "salvage_run_id" in text
     assert "!cancelled()" in text
     assert "shard-${{ matrix.shard }}-1" in text

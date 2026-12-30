@@ -262,6 +262,10 @@ def publish(message: str, root: Path | None = None) -> int:
                 [sys.executable, "-m", "pip", "install", "--no-deps", "--no-build-isolation", "-e", "."],
                 cwd=root,
             )
+            subprocess.check_call(
+                [sys.executable, "-m", "primevideo_index", "--mode", "restore-titles"],
+                cwd=root,
+            )
             main_titles = load_existing_titles(root / "data")
             merged_titles = newest_wins(main_titles, run_titles)
             titles_out = root / "data" / "titles"

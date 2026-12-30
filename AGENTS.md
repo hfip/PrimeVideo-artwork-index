@@ -29,16 +29,19 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | Path | Role |
 | --- | --- |
 | `data/` | Canonical generated dataset. Treat as indexer output. |
-| `data/catalog.json` | Lightweight title index for search, browse, and matching. Compact JSON. |
+| `data/catalog.json` | Lightweight title index for search, browse, and matching. Compact JSON. Kept in git because it is under 25 MB. |
+| `data/catalog/` | Sharded search index used by the dashboard. |
 | `data/recent.json` | Rolling list of recently detected titles, seasons, episodes, and removals. Pretty-printed JSON. Cap: 250 items. |
 | `data/stats.json` | Counts, artwork coverage, observed region, and last update time. Pretty-printed JSON. |
 | `data/state.json` | Compact crawl queue, listing ids, first-seen dates, unavailable ids, and content fingerprint. Compact JSON. Indexer-internal. |
-| `data/titles/<id>.json` | Full title record, including seasons and episodes. Compact JSON. Filename is the compact Prime Video id. |
+| `data/titles/<id>.json` | Local working copy of full title records. Restored at the start of each indexer run and gitignored after the first successful release-shard publish. |
 | `data/primevideo.sqlite.gz` | Gzipped SQLite database after `VACUUM`. Generated locally and published as a GitHub Release asset. Gitignored; do not commit. |
+| `data-latest` `titles-<prefix>.json.gz` | Full title records sharded by the first two id characters. Canonical store for seasons, episodes, descriptions, and people. |
+| `data-latest` `manifest.json` | Release shard names, counts, byte sizes, and SHA-256 checksums. |
 | `docs/` | Static GitHub Pages dashboard (`index.html`, `app.js`, `styles.css`). |
 | `docs/feed.xml` | Generated Atom feed of new titles and episodes. |
-| `docs/data/` | Pages mirror of `catalog.json`, `recent.json`, `stats.json`, and `titles/<id>.json`. |
-| `schema/` | JSON Schema (draft 2020-12) for catalog, stats, recent, and title records. |
+| `docs/data/` | Pages mirror of the sharded catalog, `recent.json`, `stats.json`, and slim `titles/<id>.json` details. |
+| `schema/` | JSON Schema (draft 2020-12) for catalog, stats, recent, title records, and the release manifest. |
 | `docs/schema/` | Pages mirror of `schema/`. |
 | `src/primevideo_index/` | Indexer source. Change behavior here. |
 | `tests/` | Pytest suite and HTML fixtures. |
@@ -55,6 +58,7 @@ Public URLs:
 - Repository: `https://github.com/hfip/PrimeVideo-artwork-index`
 - Dashboard: `https://hfip.github.io/PrimeVideo-artwork-index/`
 - SQLite release asset: `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz`
+- Full title shards: `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/manifest.json`
 
 ## How to consume the dataset
 
@@ -62,12 +66,13 @@ Public URLs:
 | --- | --- |
 | Detect whether the catalog changed | `data/stats.json` |
 | Daily or recent deltas | `data/recent.json` |
-| Search, browse, filter | `data/catalog.json` |
-| Seasons, episodes, descriptions, people, or full artwork | `data/titles/<id>.json` |
+| Search, browse, filter | `data/catalog.json` or `data/catalog/index.json` |
+| Dashboard details | `docs/data/titles/<id>.json` |
+| Seasons, episodes, descriptions, people, or full artwork | `data-latest` shard `titles-<prefix>.json.gz` for the first two id characters |
 | Bulk SQL analytics | Download the `data-latest` SQLite asset |
 | Validate a downloaded snapshot | `schema/*.schema.json` |
 
-Do not load every `titles/<id>.json` file to answer a catalog search. Start with `catalog.json`.
+Do not load every full title record to answer a catalog search. Start with `catalog.json`. Each Actions run restores the previous full records from the release shards, with a fallback to local `data/titles` while those files are still present. If restore would drop more than 5% of titles, the run stops and does not publish.
 
 Title ids are compact Prime Video strings, not integers. Match in this order:
 

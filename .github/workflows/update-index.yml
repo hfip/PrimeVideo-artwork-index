@@ -50,6 +50,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
 
+      - name: Restore previous full title records
+        if: ${{ github.event.inputs.mode != 'smoke' }}
+        run: python -m primevideo_index --mode restore-titles --json
+
       - name: Snapshot previous stats
         run: |
           mkdir -p /tmp/index-health
@@ -110,8 +114,37 @@ jobs:
             --current data/stats.json \
             --json | tee /tmp/index-health/health.json
 
-      - name: Commit meaningful catalog changes
+      - name: Publish SQLite and title release assets
+        id: release
         if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/primevideo.sqlite.gz ]; then
+            echo "Missing data/primevideo.sqlite.gz"
+            exit 1
+          fi
+          if [ ! -f data/release/manifest.json ]; then
+            echo "Missing data/release/manifest.json"
+            exit 1
+          fi
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest \
+              --title "Latest index data" \
+              --notes "Rolling snapshot of full title shards, the gzipped SQLite database, and a checksum manifest." \
+              --latest=false
+          fi
+          gh release upload data-latest data/primevideo.sqlite.gz --clobber
+          gh release upload data-latest data/release/manifest.json --clobber
+          gh release upload data-latest data/release/titles-*.json.gz --clobber
+          python -m primevideo_index --mode verify-release --json
+
+      - name: Stop tracking full title records in git
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.release.outcome == 'success' }}
+        run: git rm -r --cached --ignore-unmatch data/titles
+
+      - name: Commit meaningful catalog changes
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' && steps.release.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -140,10 +173,15 @@ jobs:
               or previous.get("discovery_complete") != current.get("discovery_complete")
               or previous.get("listing_discovery_complete") != current.get("listing_discovery_complete")
           )
+          retired_titles = subprocess.check_output(
+              ["git", "diff", "--cached", "--name-only", "--", "data/titles"],
+              text=True,
+          ).strip()
           if (
               previous.get("fingerprint")
               and previous.get("fingerprint") == current.get("fingerprint")
               and not frontier_changed
+              and not retired_titles
           ):
               print("Content fingerprint and crawl frontier unchanged; skipping commit.")
               subprocess.check_call(["git", "reset", "HEAD"])
@@ -184,27 +222,6 @@ jobs:
             echo "Queued the next backfill run."
           else
             echo "No chained backfill run needed."
-          fi
-
-      - name: Publish SQLite release asset
-        if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [ ! -f data/primevideo.sqlite.gz ]; then
-            echo "Missing data/primevideo.sqlite.gz"
-            exit 1
-          fi
-          if ! gh release view data-latest >/dev/null 2>&1; then
-            gh release create data-latest \
-              --title "Latest index data" \
-              --notes "Rolling snapshot of the gzipped SQLite database. JSON catalog files remain in the repository." \
-              --latest=false
-          fi
-          gh release upload data-latest data/primevideo.sqlite.gz --clobber
-          if [ -f data/release/manifest.json ]; then
-            gh release upload data-latest data/release/manifest.json --clobber
-            gh release upload data-latest data/release/titles-*.json.gz --clobber
           fi
 
       - name: Report index health
