@@ -167,9 +167,14 @@ def verify_download_layout(output_dir: Path, selected_names: list[str]) -> None:
         # This downloader always extracts into artifacts/<name>/, so state.json
         # must land at artifacts/prepared-state/state.json.
         nested = output_dir / "prepared-state" / "data" / "state.json"
+        marker = output_dir / "prepared-state" / "stats.json"
         if nested.is_file():
             prepared.parent.mkdir(parents=True, exist_ok=True)
             nested.replace(prepared)
+        elif marker.is_file():
+            # Arabic enrichment uploads stats.json as the prepared marker.
+            # Merge does not read crawl state from that artifact.
+            pass
         else:
             raise SalvageArtifactError(f"prepared-state is missing state.json under {prepared.parent}")
     for name in selected_names:
