@@ -100,10 +100,6 @@ def sanity_check_dataset(
         errors.append(
             f"catalog.json count {catalog.get('count')} does not match titles array length {len(catalog_titles)}"
         )
-    if len(catalog_titles) != len(titles):
-        errors.append(
-            f"catalog.json lists {len(catalog_titles)} titles but data/titles has {len(titles)} files"
-        )
     if stats.get("total_titles") != len(catalog_titles):
         errors.append(
             f"stats.total_titles {stats.get('total_titles')} does not match catalog count {len(catalog_titles)}"
@@ -113,9 +109,14 @@ def sanity_check_dataset(
     title_id_set = set(title_ids)
     missing_files = sorted(catalog_id_set - title_id_set)
     extra_files = sorted(title_id_set - catalog_id_set)
+    release_ahead = bool(catalog_id_set) and catalog_id_set < title_id_set
+    if len(catalog_titles) != len(titles) and not release_ahead:
+        errors.append(
+            f"catalog.json lists {len(catalog_titles)} titles but data/titles has {len(titles)} files"
+        )
     if missing_files:
         errors.append(f"catalog ids missing title files: {missing_files[:10]}")
-    if extra_files:
+    if extra_files and not release_ahead:
         errors.append(f"title files missing from catalog: {extra_files[:10]}")
 
     for path, record in zip(title_paths, titles, strict=True):
@@ -228,11 +229,37 @@ def validate_dataset(root: Path | None = None, *, data_dir: Path | None = None) 
             )
         )
 
+    release_dir = data / "release"
+    if (release_dir / "manifest.json").exists():
+        try:
+            from primevideo_index.release_store import RestoreError, verify_release_dir
+
+            verify_release_dir(release_dir)
+        except RestoreError as exc:
+            errors.append(str(exc))
+
+    notices: list[str] = []
+    catalog_ids = {
+        item.get("id")
+        for item in ((catalog.get("titles") or []) if isinstance(catalog, dict) else [])
+        if isinstance(item, dict) and item.get("id")
+    }
+    title_ids = {record.get("id") for record in titles if record.get("id")}
+    if catalog_ids and catalog_ids < title_ids:
+        notices.append(
+            "data-latest title files are a superset of the committed catalog: "
+            f"catalog.json lists {len(catalog_ids)} titles, data/titles has {len(title_ids)}. "
+            "The release is ahead of git; committed catalog checks still passed."
+        )
+
     unique_errors = list(dict.fromkeys(errors))
+    if unique_errors:
+        notices = []
     return {
         "ok": not unique_errors,
         "error_count": len(unique_errors),
         "errors": unique_errors[:MAX_REPORTED_ERRORS],
+        "notices": notices,
         "titles": len(titles),
         "schema_base": PAGES_SCHEMA_BASE,
     }
@@ -245,6 +272,8 @@ def write_step_summary(result: dict[str, Any]) -> None:
     lines = ["## Index validation", ""]
     if result.get("ok"):
         lines.append(f"Validated {result.get('titles', 0)} title files against the JSON Schemas.")
+        for notice in result.get("notices") or []:
+            lines.append(f"- {notice}")
     else:
         lines.append("Validation failed. Data was not committed.")
         lines.append("")
@@ -277,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif result["ok"]:
         print(f"Validation passed for {result.get('titles', 0)} titles.")
+        for notice in result.get("notices") or []:
+            print(f"Notice: {notice}")
     else:
         print("Validation failed:")
         for error in result.get("errors") or []:
