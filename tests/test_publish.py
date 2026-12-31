@@ -1,4 +1,4 @@
-from primevideo_index.publish import merge_state, newest_wins
+from primevideo_index.publish import merge_state, newest_wins, reinstall_editable
 from primevideo_index.state import empty_state
 
 
@@ -174,3 +174,16 @@ def test_merge_state_keeps_newest_recent_and_caps_at_250():
     assert len(merged["recent"]) == 250
     assert merged["recent"][0]["id"] == "run-59"
     assert merged["recent"][-1]["id"].startswith("main-")
+
+
+def test_reinstall_editable_installs_setuptools_before_no_build_isolation(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_check_call(command, cwd=None):
+        calls.append(command)
+
+    monkeypatch.setattr("primevideo_index.publish.subprocess.check_call", fake_check_call)
+    reinstall_editable(tmp_path)
+    assert calls[0][3:6] == ["install", "setuptools>=68", "wheel"]
+    assert "--no-build-isolation" in calls[1]
+    assert calls[1][-1] == "."
