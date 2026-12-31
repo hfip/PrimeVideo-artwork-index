@@ -969,6 +969,9 @@ class Indexer:
 
         try:
             result = ensure_full_titles(self.settings.data_dir)
+            from primevideo_index.bulk_store import ensure_working_dataset
+
+            result["working"] = ensure_working_dataset(self.settings.data_dir)
         except RestoreError as exc:
             raise PipelineError(str(exc)) from exc
         result["mode"] = "restore-titles"
@@ -988,6 +991,7 @@ class Indexer:
         from primevideo_index.seeds import SEED_INDEX_URL, SeedImportError, extract_seed_ids, fetch_seed_payload, import_seed_ids
 
         self.settings.data_dir.mkdir(parents=True, exist_ok=True)
+        self.restore_titles()
         state = load_state(self.settings.data_dir / "state.json")
         url = self.seed_url or SEED_INDEX_URL
         try:

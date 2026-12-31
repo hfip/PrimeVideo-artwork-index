@@ -100,6 +100,9 @@ def verify_release_dir(release_dir: Path) -> dict[str, Any]:
         if declared is not None and int(declared) != len(payload):
             raise RestoreError(f"Release shard {path.name} count does not match its records")
         total += len(payload)
+    from primevideo_index.bulk_store import verify_manifest_assets
+
+    verify_manifest_assets(release_dir)
     manifest = dict(manifest)
     manifest["title_count"] = total
     return manifest
@@ -158,6 +161,11 @@ def download_release_shards(release_dir: Path, *, base_url: str = RELEASE_DOWNLO
         if not name:
             raise RestoreError("Downloaded release manifest contains an invalid shard entry")
         _download(f"{base_url}/{name}", release_dir / name)
+    for asset in manifest.get("assets") or []:
+        asset_name = str((asset or {}).get("name") or "")
+        if not asset_name:
+            raise RestoreError("Downloaded release manifest contains an invalid asset entry")
+        _download(f"{base_url}/{asset_name}", release_dir / asset_name)
     return verify_release_dir(release_dir)
 
 
@@ -186,6 +194,18 @@ def verify_remote_release(
     }
     if local_shards != remote_shards:
         raise RestoreError("Published release shards do not match the local export")
+    local_assets = {
+        str(item.get("name")): str(item.get("sha256") or "")
+        for item in local.get("assets") or []
+        if isinstance(item, dict)
+    }
+    remote_assets = {
+        str(item.get("name")): str(item.get("sha256") or "")
+        for item in (remote.get("assets") or [])
+        if isinstance(item, dict)
+    }
+    if local_assets != remote_assets:
+        raise RestoreError("Published release assets do not match the local export")
     if int(local.get("title_count") or 0) <= 0:
         raise RestoreError("Published release contains no titles")
     return {

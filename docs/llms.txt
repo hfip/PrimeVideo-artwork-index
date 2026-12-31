@@ -24,11 +24,11 @@ Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/d
 
 | File | Purpose |
 | --- | --- |
-| `data/catalog.json` | Lightweight title index for search and filters |
+| `data/catalog.json` | Full compact title index, published as `data-latest` asset `catalog.json.gz` and rebuilt locally from title records or `data/catalog/` shards |
 | `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
 | `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
-| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
+| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint. Bulky `resolved_ids`, `titles`, and `listing_artwork` maps are published as `data-latest` asset `state-bulk.json.gz` |
 | `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz` | Gzipped normalized SQLite database |
 | `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/manifest.json` | Release shard list with SHA-256 checksums |
 | `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/titles-<prefix>.json.gz` | Full title records sharded by the first two id characters |

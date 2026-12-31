@@ -261,6 +261,14 @@ def publish(message: str, root: Path | None = None) -> int:
                 [sys.executable, "-m", "primevideo_index", "--mode", "restore-titles"],
                 cwd=root,
             )
+            from primevideo_index.bulk_store import ensure_working_dataset
+            from primevideo_index.release_store import RestoreError
+
+            try:
+                ensure_working_dataset(root / "data")
+            except RestoreError as exc:
+                print(f"Restore after conflict failed: {exc}")
+                return 1
             main_titles = load_existing_titles(root / "data")
             merged_titles = newest_wins(main_titles, run_titles)
             titles_out = root / "data" / "titles"
@@ -274,6 +282,18 @@ def publish(message: str, root: Path | None = None) -> int:
             save_state(root / "data" / "state.json", merge_state(main_state, run_state))
             subprocess.check_call([sys.executable, "-m", "primevideo_index", "--mode", "export"], cwd=root)
 
+        from primevideo_index.bulk_store import prepare_git_dataset
+        from primevideo_index.release_store import RestoreError
+
+        try:
+            prepare_git_dataset(root / "data")
+        except RestoreError as exc:
+            print(f"Refusing to commit incomplete crawl state: {exc}")
+            return 1
+        subprocess.check_call(
+            ["git", "rm", "--cached", "--ignore-unmatch", "data/catalog.json"],
+            cwd=root,
+        )
         subprocess.check_call(["git", "add", *GENERATED_PATHS], cwd=root)
         if run(["git", "diff", "--cached", "--quiet"], root).returncode == 0:
             print("No file changes.")

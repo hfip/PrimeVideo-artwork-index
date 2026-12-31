@@ -20,3 +20,4 @@ docs/data/primevideo.sqlite.gz
 data/release/
 data/titles/
 data/release-remote-check/
+data/catalog.json

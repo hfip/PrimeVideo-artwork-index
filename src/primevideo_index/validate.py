@@ -178,6 +178,14 @@ def validate_dataset(root: Path | None = None, *, data_dir: Path | None = None) 
             ensure_full_titles(data)
         except RestoreError as exc:
             errors.append(str(exc))
+    if not (data / "catalog.json").exists():
+        try:
+            from primevideo_index.bulk_store import ensure_catalog
+            from primevideo_index.release_store import RestoreError
+
+            ensure_catalog(data)
+        except RestoreError as exc:
+            errors.append(str(exc))
 
     catalog_path = data / "catalog.json"
     stats_path = data / "stats.json"

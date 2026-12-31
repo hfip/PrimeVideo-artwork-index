@@ -29,15 +29,17 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | Path | Role |
 | --- | --- |
 | `data/` | Canonical generated dataset. Treat as indexer output. |
-| `data/catalog.json` | Lightweight title index for search, browse, and matching. Compact JSON. Kept in git because it is under 25 MB. |
+| `data/catalog.json` | Lightweight title index for search, browse, and matching. Compact JSON. Published as `data-latest` asset `catalog.json.gz`. Not committed. |
 | `data/catalog/` | Sharded search index used by the dashboard. |
 | `data/recent.json` | Rolling list of recently detected titles, seasons, episodes, and removals. Pretty-printed JSON. Cap: 250 items. |
 | `data/stats.json` | Counts, artwork coverage, observed region, and last update time. Pretty-printed JSON. |
-| `data/state.json` | Compact crawl queue, listing ids, first-seen dates, unavailable ids, and content fingerprint. Compact JSON. Indexer-internal. |
+| `data/state.json` | Compact crawl queue, listing ids, first-seen dates, unavailable ids, and content fingerprint. Compact JSON. Indexer-internal. Bulky `resolved_ids`, `titles`, and `listing_artwork` maps live in `data-latest` asset `state-bulk.json.gz`. |
 | `data/titles/<id>.json` | Local working copy of full title records. Restored at the start of each indexer run and gitignored after the first successful release-shard publish. |
 | `data/primevideo.sqlite.gz` | Gzipped SQLite database after `VACUUM`. Generated locally and published as a GitHub Release asset. Gitignored; do not commit. |
 | `data-latest` `titles-<prefix>.json.gz` | Full title records sharded by the first two id characters. Canonical store for seasons, episodes, descriptions, and people. |
-| `data-latest` `manifest.json` | Release shard names, counts, byte sizes, and SHA-256 checksums. |
+| `data-latest` `manifest.json` | Release shard and bulky-asset names, counts, byte sizes, and SHA-256 checksums. |
+| `data-latest` `catalog.json.gz` | Full compact catalog restored before each indexer run. |
+| `data-latest` `state-bulk.json.gz` | Bulky crawl maps restored before each indexer run. A failed restore leaves the committed state file unchanged. |
 | `docs/` | Static GitHub Pages dashboard (`index.html`, `app.js`, `styles.css`). |
 | `docs/feed.xml` | Generated Atom feed of new titles and episodes. |
 | `docs/data/` | Pages mirror of the sharded catalog, `recent.json`, `stats.json`, and slim `titles/<id>.json` details. |
@@ -66,13 +68,13 @@ Public URLs:
 | --- | --- |
 | Detect whether the catalog changed | `data/stats.json` |
 | Daily or recent deltas | `data/recent.json` |
-| Search, browse, filter | `data/catalog.json` or `data/catalog/index.json` |
+| Search, browse, filter | `data/catalog/index.json` shards, or `data-latest` asset `catalog.json.gz` |
 | Dashboard details | `docs/data/titles/<id>.json` |
 | Seasons, episodes, descriptions, people, or full artwork | `data-latest` shard `titles-<prefix>.json.gz` for the first two id characters |
 | Bulk SQL analytics | Download the `data-latest` SQLite asset |
 | Validate a downloaded snapshot | `schema/*.schema.json` |
 
-Do not load every full title record to answer a catalog search. Start with `catalog.json`. Each Actions run restores the previous full records from the release shards, with a fallback to local `data/titles` while those files are still present. If restore would drop more than 5% of titles, the run stops and does not publish.
+Do not load every full title record to answer a catalog search. Start with the committed `data/catalog/` shards or the `catalog.json.gz` release asset. Each Actions run restores the previous full records from the release shards, then restores `catalog.json` and the bulky crawl maps. The first run after those files left git can rebuild the catalog from restored titles or committed shards, and can rebuild resolved ids from the restored title records. If restore would drop more than 5% of titles, or if crawl state cannot be restored, the run stops and does not publish. A failed restore never replaces `data/state.json` with an empty file.
 
 Title ids are compact Prime Video strings, not integers. Match in this order:
 

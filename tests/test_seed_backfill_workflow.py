@@ -15,6 +15,9 @@ def test_seed_backfill_workflow_shards_and_merges():
     assert "restore-titles" in text
     assert "verify-release" in text
     assert "git rm -r --cached --ignore-unmatch data/titles" in text
+    assert "git rm --cached --ignore-unmatch data/catalog.json" in text
+    assert "data/release/catalog.json.gz" in text
+    assert "data/release/state-bulk.json.gz" in text
     assert text.index("Commit merged catalog") < text.index("Publish SQLite and title release assets")
     assert "group: update-index" in text
     assert "cancel-in-progress: false" in text

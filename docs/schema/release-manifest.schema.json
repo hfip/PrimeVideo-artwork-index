@@ -8,6 +8,19 @@
   "required": ["generated_at", "shards"],
   "properties": {
     "generated_at": { "type": "string", "minLength": 1 },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256", "bytes"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^(catalog\\.json\\.gz|state-bulk\\.json\\.gz)$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
     "shards": {
       "type": "array",
       "items": {

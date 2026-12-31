@@ -46,6 +46,10 @@ def test_commit_and_release_require_successful_health_outcome():
     assert "restore-titles" in text
     assert "verify-release" in text
     assert "git rm -r --cached --ignore-unmatch data/titles" in text
+    assert "git rm --cached --ignore-unmatch data/catalog.json" in text
+    assert "data/release/catalog.json.gz" in text
+    assert "data/release/state-bulk.json.gz" in text
+    assert "Closed health issue" in text
     assert "group: update-index" in text
     assert "cancel-in-progress: false" in text
     assert "steps.health.conclusion" not in commit["if"]
