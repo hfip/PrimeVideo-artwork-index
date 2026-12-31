@@ -50,6 +50,7 @@ from primevideo_index.state import (
     save_state,
     utc_now,
 )
+from primevideo_index.merge_records import merge_title_record
 from primevideo_index.store import export_outputs, write_json
 from urllib.parse import parse_qs, urlparse
 
@@ -1125,11 +1126,13 @@ class Indexer:
                 for title_path in shard_titles.glob("*.json"):
                     record = json.loads(title_path.read_text(encoding="utf-8"))
                     title_id = str(record.get("id") or title_path.stem)
+                    previous = existing.get(title_id)
+                    record = merge_title_record(previous, record)
                     existing[title_id] = record
                     copied += 1
                     now = utc_now()
                     if title_id not in known_before:
-                        record["first_seen"] = mark_first_seen(state, title_id, now)
+                        record["first_seen"] = mark_first_seen(state, title_id, record.get("first_seen") or now)
                         push_recent(
                             state,
                             {
@@ -1144,7 +1147,11 @@ class Indexer:
                         )
                         known_before.add(title_id)
                     else:
-                        mark_first_seen(state, title_id, record.get("first_seen") or now)
+                        record["first_seen"] = mark_first_seen(
+                            state,
+                            title_id,
+                            record.get("first_seen") or (previous or {}).get("first_seen") or now,
+                        )
                     write_json(titles_dir / f"{title_id}.json", record, compact=True)
             for listing_id, title_id in (report.get("resolved") or {}).items():
                 resolved[str(listing_id)] = str(title_id)

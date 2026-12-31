@@ -9,28 +9,13 @@ from pathlib import Path
 from typing import Any
 
 from primevideo_index.config import repo_root
+from primevideo_index.merge_records import newest_wins
 from primevideo_index.pipeline import load_existing_titles
 from primevideo_index.state import empty_state, load_state, save_state
 
 
 GENERATED_PATHS = ("data", "docs/data", "docs/feed.xml", "llms.txt", "docs/llms.txt")
 RECENT_LIMIT = 250
-
-
-def title_stamp(record: dict[str, Any]) -> str:
-    return str(record.get("last_seen") or record.get("first_seen") or "")
-
-
-def newest_wins(
-    base: dict[str, dict[str, Any]],
-    incoming: dict[str, dict[str, Any]],
-) -> dict[str, dict[str, Any]]:
-    merged = dict(base)
-    for title_id, record in incoming.items():
-        current = merged.get(title_id)
-        if current is None or title_stamp(record) >= title_stamp(current):
-            merged[title_id] = record
-    return merged
 
 
 def _text(value: Any) -> str:
