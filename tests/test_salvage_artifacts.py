@@ -3,8 +3,11 @@ import json
 import zipfile
 from pathlib import Path
 
+import urllib.error
+
 from primevideo_index.salvage_artifacts import (
     SalvageArtifactError,
+    _download_zip,
     download_merge_artifacts,
     list_run_artifacts,
     select_merge_artifacts,
@@ -63,16 +66,30 @@ def test_select_merge_artifacts_keeps_prepared_state_and_latest_chunk():
     assert len(names) == 21
 
 
-def test_select_merge_artifacts_fails_when_a_shard_or_prepared_state_is_missing():
+def test_select_merge_artifacts_fails_when_a_shard_or_prepared_state_is_missing(capsys):
     try:
         select_merge_artifacts([_artifact(1, "shard-0-6"), _artifact(2, "shard-2-6")])
         raise AssertionError("expected missing prepared-state")
     except SalvageArtifactError as exc:
         assert "prepared-state" in str(exc)
 
+    selected = select_merge_artifacts(
+        [_artifact(1, "prepared-state"), _artifact(2, "shard-0-6"), _artifact(3, "shard-2-6")]
+    )
+    assert [item["name"] for item in selected] == ["prepared-state", "shard-0-6", "shard-2-6"]
+    assert "Missing shard artifacts: shard-1" in capsys.readouterr().err
+
+    selected = select_merge_artifacts(
+        [_artifact(1, "prepared-state"), _artifact(2, "shard-0-6"), _artifact(3, "shard-1-6")],
+        expected_shards=3,
+    )
+    assert [item["name"] for item in selected] == ["prepared-state", "shard-0-6", "shard-1-6"]
+    assert "shard-2" in capsys.readouterr().err
+
     try:
         select_merge_artifacts(
-            [_artifact(1, "prepared-state"), _artifact(2, "shard-0-6"), _artifact(3, "shard-2-6")]
+            [_artifact(1, "prepared-state"), _artifact(2, "shard-0-6"), _artifact(3, "shard-2-6")],
+            strict=True,
         )
         raise AssertionError("expected missing shard")
     except SalvageArtifactError as exc:
@@ -117,3 +134,38 @@ def test_download_merge_artifacts_writes_prepared_state_layout(tmp_path: Path):
     assert (tmp_path / "artifacts" / "prepared-state" / "state.json").is_file()
     assert (tmp_path / "artifacts" / "shard-0-2" / "shard-result.json").is_file()
     assert not (tmp_path / "artifacts" / "shard-0-1").exists()
+
+
+def test_download_zip_follows_signed_redirect_without_api_token(monkeypatch, tmp_path: Path):
+    seen = {}
+
+    def opener(request):
+        raise urllib.error.HTTPError(
+            request.full_url,
+            302,
+            "Found",
+            {"Location": "https://signed.example.test/artifact.zip"},
+            None,
+        )
+
+    class _Resp:
+        def read(self):
+            return b"zip-bytes"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    def fake_urlopen(request):
+        seen["url"] = request.full_url
+        seen["auth"] = request.headers.get("Authorization")
+        return _Resp()
+
+    monkeypatch.setattr("primevideo_index.salvage_artifacts.urllib.request.urlopen", fake_urlopen)
+    dest = tmp_path / "artifact.zip"
+    _download_zip("https://api.github.com/artifacts/1/zip", "secret-token", dest, opener=opener)
+    assert dest.read_bytes() == b"zip-bytes"
+    assert seen["url"] == "https://signed.example.test/artifact.zip"
+    assert seen["auth"] is None

@@ -66,7 +66,12 @@ def list_run_artifacts(
     return artifacts
 
 
-def select_merge_artifacts(artifacts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def select_merge_artifacts(
+    artifacts: list[dict[str, Any]],
+    *,
+    expected_shards: int | None = None,
+    strict: bool = False,
+) -> list[dict[str, Any]]:
     prepared = None
     latest: dict[int, tuple[int, dict[str, Any]]] = {}
     for artifact in artifacts:
@@ -88,11 +93,13 @@ def select_merge_artifacts(artifacts: list[dict[str, Any]]) -> list[dict[str, An
         raise SalvageArtifactError("Missing prepared-state artifact")
     if not latest:
         raise SalvageArtifactError("No shard artifacts found")
-    missing = [index for index in range(max(latest) + 1) if index not in latest]
+    shard_span = expected_shards if expected_shards and expected_shards > 0 else max(latest) + 1
+    missing = [index for index in range(shard_span) if index not in latest]
     if missing:
-        raise SalvageArtifactError(
-            "Missing shard artifacts: " + ", ".join(f"shard-{index}" for index in missing)
-        )
+        message = "Missing shard artifacts: " + ", ".join(f"shard-{index}" for index in missing)
+        if strict:
+            raise SalvageArtifactError(message)
+        print(f"Warning: {message}. Continuing with the shards that were downloaded.", file=sys.stderr)
     selected = [prepared]
     for shard in sorted(latest):
         selected.append(latest[shard][1])
@@ -117,8 +124,9 @@ def _download_zip(url: str, token: str, destination: Path, *, opener: Any = urll
         if not location:
             raise SalvageArtifactError("Artifact download redirect missing Location") from exc
     # GitHub artifact zips redirect to a signed URL that must not receive the API token.
+    # Follow any further redirects on that signed URL with the default opener.
     redirected = urllib.request.Request(location, headers={"User-Agent": USER_AGENT})
-    with opener(redirected) as response:
+    with urllib.request.urlopen(redirected) as response:
         destination.write_bytes(response.read())
 
 
@@ -179,10 +187,12 @@ def download_merge_artifacts(
     token: str,
     output_dir: Path,
     opener: Any | None = None,
+    expected_shards: int | None = None,
+    strict: bool = False,
 ) -> dict[str, Any]:
     opener = opener or github_opener()
     artifacts = list_run_artifacts(repository, run_id, token, opener=opener)
-    selected = select_merge_artifacts(artifacts)
+    selected = select_merge_artifacts(artifacts, expected_shards=expected_shards, strict=strict)
     names = download_selected_artifacts(selected, output_dir, token, opener=opener)
     verify_download_layout(output_dir, names)
     return {
@@ -199,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", ""))
     parser.add_argument("--output", default="artifacts")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--expected-shards", type=int, default=None)
+    parser.add_argument("--strict", action="store_true")
     args = parser.parse_args(argv)
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
     if not args.repository:
@@ -213,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
             run_id=str(args.run_id),
             token=token,
             output_dir=Path(args.output),
+            expected_shards=args.expected_shards,
+            strict=args.strict,
         )
     except (SalvageArtifactError, urllib.error.URLError, zipfile.BadZipFile, OSError) as exc:
         print(f"Salvage artifact download failed: {exc}", file=sys.stderr)
