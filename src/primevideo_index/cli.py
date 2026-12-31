@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
             "verify-release",
             "arabic-shard",
             "merge-arabic",
+            "build-pages",
         ),
         default="backfill",
         help="Run mode",

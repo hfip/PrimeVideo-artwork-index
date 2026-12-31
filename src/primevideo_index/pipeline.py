@@ -773,6 +773,8 @@ class Indexer:
             return self.restore_titles()
         if mode == "verify-release":
             return self.verify_release()
+        if mode == "build-pages":
+            return self.build_pages()
         if mode in {"shard", "merge-shards", "arabic-shard", "merge-arabic", "backfill", "daily", "auto", "export"}:
             self.restore_titles()
         if mode == "shard":
@@ -977,6 +979,24 @@ class Indexer:
         except RestoreError as exc:
             raise PipelineError(str(exc)) from exc
         result["mode"] = "restore-titles"
+        return result
+
+    def build_pages(self) -> dict[str, Any]:
+        from primevideo_index.store import build_dashboard_data
+
+        self.restore_titles()
+        titles = list(load_existing_titles(self.settings.data_dir).values())
+        if not titles:
+            raise PipelineError("Refusing to build dashboard data without restored title records.")
+        try:
+            result = build_dashboard_data(
+                data_dir=self.settings.data_dir,
+                docs_data_dir=self.settings.docs_data_dir,
+                titles=titles,
+            )
+        except RuntimeError as exc:
+            raise PipelineError(str(exc)) from exc
+        result["mode"] = "build-pages"
         return result
 
     def verify_release(self) -> dict[str, Any]:
