@@ -232,9 +232,10 @@ jobs:
         run: python -m primevideo_index --mode restore-titles --json
 
       - name: Download prepared state and shard outputs
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m primevideo_index.salvage_artifacts --run-id "$GITHUB_RUN_ID" --output artifacts --json
 
       - name: Merge shards and export
         run: |
@@ -339,11 +340,11 @@ jobs:
         run: python -m primevideo_index --mode restore-titles --json
 
       - name: Download artifacts from the earlier run
-        uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ github.event.inputs.salvage_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SALVAGE_RUN_ID: ${{ github.event.inputs.salvage_run_id }}
+        run: python -m primevideo_index.salvage_artifacts --run-id "$SALVAGE_RUN_ID" --output artifacts --json
 
       - name: Merge salvaged shards and export
         run: |

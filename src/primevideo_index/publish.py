@@ -232,6 +232,19 @@ def run(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(command, cwd=cwd, check=False, text=True, capture_output=True)
 
 
+def reinstall_editable(root: Path) -> None:
+    # --no-build-isolation cannot import setuptools.build_meta unless setuptools
+    # is already installed in the runner environment.
+    subprocess.check_call(
+        [sys.executable, "-m", "pip", "install", "setuptools>=68", "wheel"],
+        cwd=root,
+    )
+    subprocess.check_call(
+        [sys.executable, "-m", "pip", "install", "--no-deps", "--no-build-isolation", "-e", "."],
+        cwd=root,
+    )
+
+
 def publish(message: str, root: Path | None = None) -> int:
     root = root or repo_root()
     snapshot = Path("/tmp/primevideo-publish-snapshot")
@@ -258,10 +271,7 @@ def publish(message: str, root: Path | None = None) -> int:
             run_titles = load_existing_titles(snapshot)
             run_state = load_state(snapshot / "state.json") if (snapshot / "state.json").exists() else {}
             subprocess.check_call(["git", "reset", "--hard", "origin/main"], cwd=root)
-            subprocess.check_call(
-                [sys.executable, "-m", "pip", "install", "--no-deps", "--no-build-isolation", "-e", "."],
-                cwd=root,
-            )
+            reinstall_editable(root)
             subprocess.check_call(
                 [sys.executable, "-m", "primevideo_index", "--mode", "restore-titles"],
                 cwd=root,
