@@ -1,7 +1,259 @@
 {
-  "generated_at": "2026-12-31T09:06:00Z",
+  "generated_at": "2026-12-31T10:59:16Z",
   "count": 250,
   "items": [
+    {
+      "id": "0MF1HUDC8T5L983CA99JAB1ODF",
+      "kind": "episode",
+      "episode_id": "0QOHSI83DN6C7VEG50POVSU86Y",
+      "title_ar": "مهرتي الصغير : الصداقة شئ ساحر",
+      "episode_title": "Too Many Pinkie Pies",
+      "detected_at": "2026-12-31T10:15:45Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0F76AVQOLUDR6WX8J8IRPWI7FO",
+      "kind": "episode",
+      "episode_id": "0RIOIX7X2NRLTKF8RCX0BTAJJJ",
+      "title_ar": "Diners, Drive-Ins, and Dives",
+      "episode_title": "Triple D Nation: Something for Everyone",
+      "detected_at": "2026-12-31T10:12:44Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0F76AVQOLUDR6WX8J8IRPWI7FO",
+      "kind": "episode",
+      "episode_id": "0QOUX02YJYTHQIVNQ4JPY6YZNV",
+      "title_ar": "Diners, Drive-Ins, and Dives",
+      "episode_title": "Asia, Africa and India",
+      "detected_at": "2026-12-31T10:12:44Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0F76AVQOLUDR6WX8J8IRPWI7FO",
+      "kind": "episode",
+      "episode_id": "0F9474M57TPJ68K92PT79OPZ43",
+      "title_ar": "Diners, Drive-Ins, and Dives",
+      "episode_title": "Great Gear",
+      "detected_at": "2026-12-31T10:12:44Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0F76AVQOLUDR6WX8J8IRPWI7FO",
+      "kind": "episode",
+      "episode_id": "0MAXG3WF8YFOV6PZFU7O1K3MNS",
+      "title_ar": "Diners, Drive-Ins, and Dives",
+      "episode_title": "Havana Hot Spots",
+      "detected_at": "2026-12-31T10:12:44Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0F76AVQOLUDR6WX8J8IRPWI7FO",
+      "kind": "episode",
+      "episode_id": "0FXDQHO8XZ8NDWCCMNJXP56JWQ",
+      "title_ar": "Diners, Drive-Ins, and Dives",
+      "episode_title": "Cruisin' in Cuba",
+      "detected_at": "2026-12-31T10:12:44Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0F76AVQOLUDR6WX8J8IRPWI7FO",
+      "kind": "episode",
+      "episode_id": "0G8SWGDF5NQYJ5Q92DHZ4KUCWS",
+      "title_ar": "Diners, Drive-Ins, and Dives",
+      "episode_title": "Smoked, Grilled and Fried",
+      "detected_at": "2026-12-31T10:12:44Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0QV64R2NVETCLZ2UWF5O9FJQCY",
+      "kind": "episode",
+      "episode_id": "0KJPQ54FHVZWFYIEJIF0YJJ9KR",
+      "title_ar": "OUTLANDER (2014)",
+      "episode_title": "Ye Dinna Get Used To It",
+      "detected_at": "2026-12-31T10:04:53Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0QV64R2NVETCLZ2UWF5O9FJQCY",
+      "kind": "episode",
+      "episode_id": "0QD936KUJBBY0T2NAND6IYJFF7",
+      "title_ar": "OUTLANDER (2014)",
+      "episode_title": "Unfinished Business",
+      "detected_at": "2026-12-31T10:04:53Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0QV64R2NVETCLZ2UWF5O9FJQCY",
+      "kind": "episode",
+      "episode_id": "0S1DXV0B423V0EUGGHIIN236CT",
+      "title_ar": "OUTLANDER (2014)",
+      "episode_title": "Monsters and Heroes",
+      "detected_at": "2026-12-31T10:04:53Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0QV64R2NVETCLZ2UWF5O9FJQCY",
+      "kind": "episode",
+      "episode_id": "0LTROI10FJEECKSIKOEON182Z1",
+      "title_ar": "OUTLANDER (2014)",
+      "episode_title": "Dragonfly In Amber",
+      "detected_at": "2026-12-31T10:04:53Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0GEEYHMYP0IJKUIAZVTDOVO4NQ",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "The Amazing Tower",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0GRNEF8500RNDHPN4NBDYXCL6U",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Ellys Bath",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0N9EY2M3NNTYS2YWB6AGL1GCB2",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Wheels",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0KUHCV1IG85HHN3ZYJ5MDV6RVM",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Party Time",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0SO5O0EIOJITO7BYWXDCSU25VA",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Hide And Seek",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0PYVKBL09WZN58IC46RYY18SOY",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Tennis For Everyone",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0GLYWLSCZPCYBM3PSIUUYBE1DG",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Hora de Jugar",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0PI2FZMWW262JKUN4AAH1F6NZR",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Travel With Pato",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0U7G212O75DFWNHGM813MA3016",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Misión Especial",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0RQK9E4OJFF7RA232MUMFP5TAD",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Camping",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0OWP6PAUNW7L93UBORZGP4MUR3",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Ready Steady Go",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0MJJ4G0RFHKSBTCVRBMR0TCFI8",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Colours",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0G1ANOH25QGJN7JK7BH69QGNCD",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Pato The Postman",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0O88CHDSHWQBFIA7XO71D8AMF8",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "The Garden",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0STJJITJN4OJLQ1CVVDI9Z836K",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Patos Shower",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0M4JSNFMLLYIZ7IMCLDJHXJ8RM",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Picnic",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
+    {
+      "id": "0PDP6J4TQ79AZ83BK0P9SFWCN8",
+      "kind": "episode",
+      "episode_id": "0TYIZHK2FSHUHVMY35LILEL7XD",
+      "title_ar": "Pocoyo (Latino)",
+      "episode_title": "Pocoyos Band",
+      "detected_at": "2026-12-31T09:48:51Z",
+      "message_ar": "حلقة جديدة"
+    },
     {
       "id": "0TWHNF5UDRZ68X65G0P7SJ1FH9",
       "kind": "title",
@@ -1997,258 +2249,6 @@
       "type": "MOVIE",
       "title_ar": "Wild Sardinia: Pearl of the Meditteranean Sea",
       "title_en": "Wild Sardinia: Pearl of the Meditteranean Sea",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0P7X4YFWSDO1AGUSLXBXBFK9MR",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Kīlauea: Hawaiʻi on Fire",
-      "title_en": "Kīlauea: Hawaiʻi on Fire",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0SSKE5LRY26XZP75I72SXH4192",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Paradise City",
-      "title_en": "Paradise City",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0HSVD0WGJBN1CYEZK35EFLXLO8",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Attack of the Super Monsters",
-      "title_en": "Attack of the Super Monsters",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0H0NEDE02LMTSCES7QZVVY3OIU",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "For Prophet",
-      "title_en": "For Prophet",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0RMPRU8M6DP7229CPSK1DHSY25",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "My Foolish Heart (1949)",
-      "title_en": "My Foolish Heart (1949)",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0O7LDF6O5QNUMNMOHNP3SFC0XH",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Feed Me",
-      "title_en": "Feed Me",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0R9OEWE3VC5QGFEKGFUK4BJ0UL",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Too Much Family",
-      "title_en": "Too Much Family",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0LH9DDZB503W7611KJXRCUY5KW",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Campeón de Campeones",
-      "title_en": "Campeón de Campeones",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0GWY2KFERVREAZH2SQ21PT5R58",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Richard Carlson In Tormented (1960 Film) - In Color!",
-      "title_en": "Richard Carlson In Tormented (1960 Film) - In Color!",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0U8EBVUAS5RZTVUI0417TT9N7Z",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Tickles The Clown",
-      "title_en": "Tickles The Clown",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0RN3QXXQ0KCSXGMF92L4HYHV69",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "The American Artist - The Life & Times of George Caleb Bingham",
-      "title_en": "The American Artist - The Life & Times of George Caleb Bingham",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0TRHVLNR9MNW4BC19IYH3532X6",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Last Day",
-      "title_en": "The Last Day",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0KQ2TGP0BKF6D2H9NO9LE8L61S",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Marvin & Tige",
-      "title_en": "Marvin & Tige",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0QD7TKNNZY8XF9K9JZGOC5N4OL",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Predator v Prey",
-      "title_en": "Predator v Prey",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0SV7RJVKAZXQME5OSDK9NFLKXO",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "The Mutations",
-      "title_en": "The Mutations",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0H5WO04PSL2M7YJUNK94W5M9FS",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "American Ultra",
-      "title_en": "American Ultra",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0RQV9C0MSQWU8SJZN3DVJJU82H",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Casualty 24/7",
-      "title_en": "Casualty 24/7",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0U0Q2650PNJCS9GAU12FFTMZHA",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "BBQ Dreams: The Butt Rub Story",
-      "title_en": "BBQ Dreams: The Butt Rub Story",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0TG01XWZE76G26RCXH0FYOA6OH",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "Million Dollar Zombie Flips",
-      "title_en": "Million Dollar Zombie Flips",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0RS0CUVEU92888IW1AVUI9KT2R",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Silver Blaze",
-      "title_en": "Silver Blaze",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0LU4GDMV9NLKIK9V5DYRSGYEE8",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Stealing Sinatra",
-      "title_en": "Stealing Sinatra",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0GAXGXYX7M63AJNQ9IK1Q2E2H1",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "A Christmas Winter Song",
-      "title_en": "A Christmas Winter Song",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0TRZN5KIY2SA2LZNPPJXVMOX6B",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Prince: The Final Secret",
-      "title_en": "Prince: The Final Secret",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0Q0NCLT4RIIKZXLHYNYD5ILJK1",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Hackers Inc",
-      "title_en": "Hackers Inc",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0U2C31ZJ8ZJD2LXOO29BN8HLGM",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Con Quien Andan Nuestros Locos",
-      "title_en": "Con Quien Andan Nuestros Locos",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0PQY5IQ8T99F0KPR36XEYUO5WD",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "On the writer's trail: Guy de Maupassant",
-      "title_en": "On the writer's trail: Guy de Maupassant",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0MULHES022I3XQB5RBSXUYAGXI",
-      "kind": "title",
-      "type": "MOVIE",
-      "title_ar": "Teenagers From Outer Space (1959)",
-      "title_en": "Teenagers From Outer Space (1959)",
-      "detected_at": "2026-12-31T09:05:58Z",
-      "message_ar": "عنوان جديد أُضيف إلى الفهرس"
-    },
-    {
-      "id": "0N4QZ2UUB9UR7NEZK52ZJTUU0T",
-      "kind": "title",
-      "type": "SERIES",
-      "title_ar": "A Girl and Three Sweethearts",
-      "title_en": "A Girl and Three Sweethearts",
       "detected_at": "2026-12-31T09:05:58Z",
       "message_ar": "عنوان جديد أُضيف إلى الفهرس"
     }

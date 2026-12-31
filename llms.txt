@@ -36,7 +36,7 @@ Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/d
 | `docs/feed.xml` | Atom feed of new titles and episodes |
 | `schema/*.schema.json` | JSON Schema (draft 2020-12) for catalog, stats, recent, title records, and the release manifest |
 
-Current snapshot: 97054 titles, 895986 episodes, last updated 2026-12-31T09:06:00Z. Observed storefront region: NA.
+Current snapshot: 97054 titles, 895756 episodes, last updated 2026-12-31T10:59:16Z. Observed storefront region: NA.
 
 ## JSON Schema
 
