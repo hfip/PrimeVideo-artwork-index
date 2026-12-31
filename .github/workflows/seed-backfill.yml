@@ -67,6 +67,10 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
               handle.write("shards=" + json.dumps(list(range(count))) + "\n")
               handle.write(f"shard_count={count}\n")
+          state_path = "data/state.json"
+          state = json.loads(open(state_path, encoding="utf-8").read())
+          state["shard_count"] = count
+          open(state_path, "w", encoding="utf-8").write(json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n")
           PY
 
       - name: Upload prepared crawl state
@@ -235,7 +239,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python -m primevideo_index.salvage_artifacts --run-id "$GITHUB_RUN_ID" --output artifacts --json
+        run: python -m primevideo_index.salvage_artifacts --run-id "$GITHUB_RUN_ID" --output artifacts --expected-shards "${{ needs.prepare.outputs.shard_count }}" --json
 
       - name: Merge shards and export
         run: |
@@ -344,7 +348,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SALVAGE_RUN_ID: ${{ github.event.inputs.salvage_run_id }}
-        run: python -m primevideo_index.salvage_artifacts --run-id "$SALVAGE_RUN_ID" --output artifacts --json
+        run: python -m primevideo_index.salvage_artifacts --run-id "$SALVAGE_RUN_ID" --output artifacts --expected-shards "${{ github.event.inputs.shard_count || '20' }}" --json
 
       - name: Merge salvaged shards and export
         run: |
