@@ -16,3 +16,4 @@ def test_arabic_workflow_is_sharded_resumable_and_shares_publish_lock():
     assert "catalog.json.gz" in text
     assert "state-bulk.json.gz" in text
     assert "--pause 0.4" in text
+    assert "path: data/state.json" in text

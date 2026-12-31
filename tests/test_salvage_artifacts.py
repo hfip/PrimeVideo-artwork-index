@@ -136,6 +136,34 @@ def test_download_merge_artifacts_writes_prepared_state_layout(tmp_path: Path):
     assert not (tmp_path / "artifacts" / "shard-0-1").exists()
 
 
+def test_download_merge_artifacts_accepts_stats_prepared_marker(tmp_path: Path):
+    listing = {
+        "total_count": 2,
+        "artifacts": [
+            _artifact(1, "prepared-state"),
+            _artifact(2, "shard-0-1"),
+        ],
+    }
+    payloads = {
+        "https://api.github.com/repos/hfip/PrimeVideo-artwork-index/actions/runs/99/artifacts?per_page=100&page=1": json.dumps(listing).encode(),
+        "https://api.github.com/artifacts/1/zip": _zip_bytes({"stats.json": '{"total_titles": 1}'}),
+        "https://api.github.com/artifacts/2/zip": _zip_bytes({"shard-result.json": "{}", "titles/a.json": "{}"}),
+    }
+
+    def opener(request):
+        return _Response(payloads[request.full_url])
+
+    result = download_merge_artifacts(
+        repository="hfip/PrimeVideo-artwork-index",
+        run_id="99",
+        token="token",
+        output_dir=tmp_path / "artifacts",
+        opener=opener,
+    )
+    assert result["downloaded"] == ["prepared-state", "shard-0-1"]
+    assert (tmp_path / "artifacts" / "prepared-state" / "stats.json").is_file()
+
+
 def test_download_zip_follows_signed_redirect_without_api_token(monkeypatch, tmp_path: Path):
     seen = {}
 
