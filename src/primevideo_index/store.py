@@ -742,6 +742,50 @@ def write_release_shards(release_dir: Path, titles: list[dict[str, Any]], genera
     return manifest
 
 
+def build_dashboard_data(
+    *,
+    data_dir: Path,
+    docs_data_dir: Path,
+    titles: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Regenerate dashboard catalog shards and slim title details from full records."""
+    from primevideo_index.arabic import sanitize_arabic_fields
+
+    titles = [sanitize_arabic_fields(title) for title in titles]
+    stats_path = data_dir / "stats.json"
+    recent_path = data_dir / "recent.json"
+    stats = json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.exists() else {}
+    recent = json.loads(recent_path.read_text(encoding="utf-8")) if recent_path.exists() else {"items": []}
+    recent_ids = {
+        str(item["id"])
+        for item in recent.get("items") or []
+        if isinstance(item, dict) and item.get("kind") == "title" and item.get("id")
+    }
+    generated_at = str(stats.get("generated_at") or utc_now())
+    catalog_titles = [catalog_entry(title, recent_ids) for title in titles]
+    catalog_titles.sort(key=lambda item: ((item.get("title_ar") or ""), str(item.get("id") or "")))
+    docs_data_dir.mkdir(parents=True, exist_ok=True)
+    docs_titles_dir = docs_data_dir / "titles"
+    docs_titles_dir.mkdir(parents=True, exist_ok=True)
+    manifest = write_catalog_shards(docs_data_dir / "catalog", catalog_titles, generated_at)
+    titles_by_id = {str(title.get("id")): title for title in titles if title.get("id")}
+    for title_id, title in titles_by_id.items():
+        write_json(docs_titles_dir / f"{title_id}.json", slim_title_detail(title), compact=True)
+    for stale in docs_titles_dir.glob("*.json"):
+        if stale.stem not in titles_by_id:
+            stale.unlink()
+    for name in ("recent.json", "stats.json"):
+        source = data_dir / name
+        if source.exists():
+            shutil.copy2(source, docs_data_dir / name)
+    expected = int(stats.get("total_titles") or 0)
+    if expected and int(manifest.get("count") or 0) != expected:
+        raise RuntimeError(
+            f"Dashboard catalog has {manifest.get('count')} titles but stats.json lists {expected}"
+        )
+    return {"titles": len(titles_by_id), "catalog": int(manifest.get("count") or 0), "generated_at": generated_at}
+
+
 def export_outputs(
     *,
     data_dir: Path,

@@ -22,3 +22,5 @@ jobs:
         run: python -m primevideo_index --mode restore-titles --json
       - name: Validate committed data
         run: python -m primevideo_index --mode validate
+      - name: Rebuild dashboard data from restored records
+        run: python -m primevideo_index --mode build-pages --json
