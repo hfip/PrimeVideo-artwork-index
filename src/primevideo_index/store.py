@@ -209,25 +209,147 @@ def build_stats(titles: list[dict[str, Any]], *, generated_at: str, region: str 
     }
 
 
+def _series_rank(title: dict[str, Any]) -> int:
+    return 1 if str(title.get("type") or "").upper() in {"SERIES", "SHOW"} else 0
+
+
+def _title_rank(title: dict[str, Any]) -> tuple[Any, ...]:
+    return (
+        _series_rank(title),
+        str(title.get("last_seen") or ""),
+        str(title.get("id") or ""),
+    )
+
+
+def _season_rank(title: dict[str, Any], season: dict[str, Any]) -> tuple[Any, ...]:
+    episodes = [episode for episode in (season.get("episodes") or []) if isinstance(episode, dict)]
+    return (
+        0 if season.get("episodes_partial") else 1,
+        len(episodes),
+        int(season.get("episode_count") or 0),
+        _series_rank(title),
+        str(title.get("last_seen") or ""),
+        str(title.get("id") or ""),
+    )
+
+
+def _episode_rank(
+    title: dict[str, Any],
+    season: dict[str, Any],
+    episode: dict[str, Any],
+    season_owner: str | None,
+) -> tuple[Any, ...]:
+    filled = sum(
+        1
+        for key in ("title_ar", "title_en", "description_ar", "description_en", "thumbnail", "url")
+        if episode.get(key)
+    )
+    title_id = str(title.get("id") or "")
+    return (
+        1 if season_owner and title_id == season_owner else 0,
+        filled,
+        1 if episode.get("available", True) else 0,
+        str(title.get("last_seen") or ""),
+        title_id,
+        str(season.get("id") or ""),
+    )
+
+
+def unique_titles_for_sqlite(titles: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    chosen: dict[str, dict[str, Any]] = {}
+    for title in titles:
+        title_id = str(title.get("id") or "")
+        if not title_id:
+            continue
+        current = chosen.get(title_id)
+        if current is None or _title_rank(title) >= _title_rank(current):
+            chosen[title_id] = title
+    return [chosen[key] for key in sorted(chosen)]
+
+
+def sqlite_season_and_episode_winners(
+    titles: list[dict[str, Any]],
+) -> tuple[dict[str, tuple[str, dict[str, Any]]], dict[str, tuple[str, str, dict[str, Any]]]]:
+    """Pick one SQLite row per season id and episode id.
+
+    Season and episode compact ids are globally unique on Prime Video, but the
+    same id can appear on more than one title record after shard merge or alias
+    collapse. SQLite stores those ids as primary keys, so export must keep a
+    single deterministic winner.
+    """
+    season_winners: dict[str, tuple[tuple[Any, ...], str, dict[str, Any]]] = {}
+    for title in titles:
+        title_id = str(title.get("id") or "")
+        if not title_id:
+            continue
+        for season in title.get("seasons") or []:
+            if not isinstance(season, dict):
+                continue
+            season_id = str(season.get("id") or "")
+            if not season_id:
+                continue
+            rank = _season_rank(title, season)
+            current = season_winners.get(season_id)
+            if current is None or rank > current[0]:
+                season_winners[season_id] = (rank, title_id, season)
+
+    owners = {season_id: title_id for season_id, (_rank, title_id, _season) in season_winners.items()}
+    episode_winners: dict[str, tuple[tuple[Any, ...], str, str, dict[str, Any]]] = {}
+    for title in titles:
+        title_id = str(title.get("id") or "")
+        if not title_id:
+            continue
+        for season in title.get("seasons") or []:
+            if not isinstance(season, dict):
+                continue
+            season_id = str(season.get("id") or "")
+            if not season_id:
+                continue
+            for episode in season.get("episodes") or []:
+                if not isinstance(episode, dict):
+                    continue
+                episode_id = str(episode.get("id") or "")
+                if not episode_id:
+                    continue
+                rank = _episode_rank(title, season, episode, owners.get(season_id))
+                current = episode_winners.get(episode_id)
+                if current is None or rank > current[0]:
+                    episode_winners[episode_id] = (rank, title_id, season_id, episode)
+    return (
+        {season_id: (title_id, season) for season_id, (_rank, title_id, season) in season_winners.items()},
+        {
+            episode_id: (title_id, season_id, episode)
+            for episode_id, (_rank, title_id, season_id, episode) in episode_winners.items()
+        },
+    )
+
+
 def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         path.unlink()
+    unique_titles = unique_titles_for_sqlite(titles)
+    season_winners, episode_winners = sqlite_season_and_episode_winners(unique_titles)
+    episodes_by_season: dict[str, list[tuple[str, str, dict[str, Any]]]] = {}
+    for episode_id, (episode_title_id, episode_season_id, episode) in episode_winners.items():
+        episodes_by_season.setdefault(episode_season_id, []).append((episode_id, episode_title_id, episode))
     conn = sqlite3.connect(path)
     try:
         conn.executescript(SCHEMA)
-        for title in titles:
+        inserted_seasons: set[str] = set()
+        for title in unique_titles:
+            title_id = str(title.get("id") or "")
             art = title.get("artwork") or {}
             conn.execute(
                 """
-                INSERT INTO titles (
+                INSERT OR REPLACE INTO titles (
                   id, gti, type, title_ar, title_en, description_ar, description_en, year,
                   rating, imdb_score, available, duration, season_count, episode_count,
                   episodes_partial, primevideo_url, first_seen, last_seen, removed_at
                 ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 (
-                    title.get("id"),
+                    title_id,
                     title.get("gti"),
                     title.get("type"),
                     title.get("title_ar"),
@@ -248,23 +370,25 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
                     title.get("removed_at"),
                 ),
             )
+            seen_artwork: set[str] = set()
             for kind in ARTWORK_KINDS:
                 url = art.get(kind)
-                if url:
+                if url and kind not in seen_artwork:
+                    seen_artwork.add(kind)
                     conn.execute(
-                        "INSERT INTO artwork(title_id, kind, url) VALUES (?,?,?)",
-                        (title.get("id"), kind, url),
+                        "INSERT OR REPLACE INTO artwork(title_id, kind, url) VALUES (?,?,?)",
+                        (title_id, kind, url),
                     )
             for genre in title.get("genres") or []:
                 conn.execute(
                     "INSERT INTO genres(title_id, genre_id, title_ar, title_en) VALUES (?,?,?,?)",
-                    (title.get("id"), genre.get("id"), genre.get("title_ar"), genre.get("title_en")),
+                    (title_id, genre.get("id"), genre.get("title_ar"), genre.get("title_en")),
                 )
             for person in title.get("people") or []:
                 conn.execute(
                     "INSERT INTO people(title_id, person_id, name_ar, name_en, role) VALUES (?,?,?,?,?)",
                     (
-                        title.get("id"),
+                        title_id,
                         person.get("id"),
                         person.get("name_ar"),
                         person.get("name_en"),
@@ -272,24 +396,32 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
                     ),
                 )
             for season in title.get("seasons") or []:
+                if not isinstance(season, dict):
+                    continue
+                season_id = str(season.get("id") or "")
+                winner = season_winners.get(season_id)
+                if not season_id or winner is None or winner[0] != title_id or season_id in inserted_seasons:
+                    continue
+                winning_season = winner[1]
+                inserted_seasons.add(season_id)
                 conn.execute(
                     """
-                    INSERT INTO seasons(
+                    INSERT OR REPLACE INTO seasons(
                       id, title_id, gti, season_number, title_ar, title_en, episode_count, episodes_partial
                     ) VALUES (?,?,?,?,?,?,?,?)
                     """,
                     (
-                        season.get("id"),
-                        title.get("id"),
-                        season.get("gti"),
-                        season.get("season_number"),
-                        season.get("title_ar"),
-                        season.get("title_en"),
-                        season.get("episode_count") or len(season.get("episodes") or []),
-                        int(bool(season.get("episodes_partial"))),
+                        season_id,
+                        title_id,
+                        winning_season.get("gti"),
+                        winning_season.get("season_number"),
+                        winning_season.get("title_ar"),
+                        winning_season.get("title_en"),
+                        winning_season.get("episode_count") or len(winning_season.get("episodes") or []),
+                        int(bool(winning_season.get("episodes_partial"))),
                     ),
                 )
-                for episode in season.get("episodes") or []:
+                for episode_id, _episode_title_id, episode in episodes_by_season.get(season_id, []):
                     conn.execute(
                         """
                         INSERT OR REPLACE INTO episodes(
@@ -299,10 +431,10 @@ def write_sqlite(path: Path, titles: list[dict[str, Any]]) -> None:
                         ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                         """,
                         (
-                            episode.get("id"),
-                            title.get("id"),
-                            season.get("id"),
-                            episode.get("season_number") or season.get("season_number"),
+                            episode_id,
+                            title_id,
+                            season_id,
+                            episode.get("season_number") or winning_season.get("season_number"),
                             episode.get("number"),
                             episode.get("title_ar"),
                             episode.get("title_en"),
