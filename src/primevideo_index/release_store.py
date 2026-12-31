@@ -3,6 +3,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -166,17 +167,13 @@ def verify_remote_release(
     base_url: str = RELEASE_DOWNLOAD_BASE,
 ) -> dict[str, Any]:
     local = verify_release_dir(local_release_dir)
-    remote_dir = local_release_dir.parent / "release-remote-check"
-    if remote_dir.exists():
-        for stale in remote_dir.glob("*"):
-            if stale.is_file():
-                stale.unlink()
-    remote_dir.mkdir(parents=True, exist_ok=True)
-    _download(f"{base_url}/manifest.json", remote_dir / "manifest.json")
-    try:
-        remote = _read_json(remote_dir / "manifest.json")
-    except (OSError, json.JSONDecodeError) as exc:
-        raise RestoreError(f"Published release manifest is corrupt: {exc}") from exc
+    with tempfile.TemporaryDirectory(prefix="primevideo-release-check-") as tmp:
+        remote_path = Path(tmp) / "manifest.json"
+        _download(f"{base_url}/manifest.json", remote_path)
+        try:
+            remote = _read_json(remote_path)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RestoreError(f"Published release manifest is corrupt: {exc}") from exc
     local_shards = {
         str(item.get("name")): str(item.get("sha256") or "")
         for item in local.get("shards") or []
