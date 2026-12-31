@@ -8,6 +8,7 @@ from primevideo_index.release_store import (
     ensure_full_titles,
     extract_release_titles,
     verify_release_dir,
+    verify_remote_release,
 )
 from primevideo_index.store import write_release_shards
 
@@ -65,6 +66,21 @@ def test_verify_release_dir_detects_checksum_mismatch(tmp_path: Path):
     shard.write_bytes(shard.read_bytes() + b"corrupt")
     with pytest.raises(RestoreError, match="Checksum mismatch"):
         verify_release_dir(release_dir)
+
+
+def test_verify_remote_release_does_not_write_into_data_dir(tmp_path: Path, monkeypatch):
+    data_dir = tmp_path / "data"
+    release_dir = data_dir / "release"
+    write_release_shards(release_dir, [_title("0AAA")], "2026-12-30T00:00:00Z")
+    manifest = (release_dir / "manifest.json").read_text(encoding="utf-8")
+
+    def fake_download(url: str, destination: Path) -> None:
+        destination.write_text(manifest, encoding="utf-8")
+
+    monkeypatch.setattr("primevideo_index.release_store._download", fake_download)
+    result = verify_remote_release(release_dir, base_url="https://example.test/data-latest")
+    assert result["ok"] is True
+    assert not (data_dir / "release-remote-check").exists()
 
 
 def test_compact_catalog_is_not_treated_as_full_titles(tmp_path: Path):

@@ -272,6 +272,22 @@ jobs:
       - name: Validate exported index
         run: python -m primevideo_index --mode validate --json
 
+      - name: Stop tracking full title records in git
+        run: |
+          git rm -r --cached --ignore-unmatch data/titles
+          git rm -r --cached --ignore-unmatch data/release-remote-check
+
+      - name: Commit merged catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
+          if git diff --cached --quiet; then
+            echo "No file changes."
+            exit 0
+          fi
+          python -m primevideo_index.publish "Merge sharded Prime Video seed backfill"
+
       - name: Publish SQLite and title release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -294,20 +310,6 @@ jobs:
           gh release upload data-latest data/release/manifest.json --clobber
           gh release upload data-latest data/release/titles-*.json.gz --clobber
           python -m primevideo_index --mode verify-release --json
-
-      - name: Stop tracking full title records in git
-        run: git rm -r --cached --ignore-unmatch data/titles
-
-      - name: Commit merged catalog
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
-          if git diff --cached --quiet; then
-            echo "No file changes."
-            exit 0
-          fi
-          python -m primevideo_index.publish "Merge sharded Prime Video seed backfill"
 
       - name: Report shard failures
         if: ${{ needs.index.result != 'success' }}
@@ -384,6 +386,22 @@ jobs:
       - name: Validate exported index
         run: python -m primevideo_index --mode validate --json
 
+      - name: Stop tracking full title records in git
+        run: |
+          git rm -r --cached --ignore-unmatch data/titles
+          git rm -r --cached --ignore-unmatch data/release-remote-check
+
+      - name: Commit merged catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
+          if git diff --cached --quiet; then
+            echo "No file changes."
+            exit 0
+          fi
+          python -m primevideo_index.publish "Salvage sharded Prime Video seed backfill"
+
       - name: Publish SQLite and title release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -406,17 +424,3 @@ jobs:
           gh release upload data-latest data/release/manifest.json --clobber
           gh release upload data-latest data/release/titles-*.json.gz --clobber
           python -m primevideo_index --mode verify-release --json
-
-      - name: Stop tracking full title records in git
-        run: git rm -r --cached --ignore-unmatch data/titles
-
-      - name: Commit merged catalog
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
-          if git diff --cached --quiet; then
-            echo "No file changes."
-            exit 0
-          fi
-          python -m primevideo_index.publish "Salvage sharded Prime Video seed backfill"

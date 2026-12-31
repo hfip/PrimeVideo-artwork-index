@@ -154,6 +154,11 @@ def compact_state(state: dict[str, Any]) -> dict[str, Any]:
     compacted["seed_source"] = dict(state.get("seed_source") or {})
     compacted["seed_results"] = dict(state.get("seed_results") or {})
     compacted["seed_ids"] = [str(x) for x in state.get("seed_ids") or []]
+    compacted["first_seen"] = {
+        str(key): str(value)
+        for key, value in (state.get("first_seen") or {}).items()
+        if value
+    }
     return compacted
 
 
@@ -165,6 +170,8 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
     # that still hold references such as state["titles"] or state["resolved_ids"].
     for key, value in payload.items():
         current = state.get(key)
+        if current is value:
+            continue
         if isinstance(current, dict) and isinstance(value, dict):
             current.clear()
             current.update(value)
@@ -172,6 +179,27 @@ def save_state(path: Path, state: dict[str, Any]) -> None:
             current[:] = value
         else:
             state[key] = value
+
+
+def rebuild_first_seen(state: dict[str, Any], titles: list[dict[str, Any]]) -> dict[str, str]:
+    """Restore first_seen from title records without moving an earlier stamp later."""
+    first_seen = {
+        str(key): str(value)
+        for key, value in (state.get("first_seen") or {}).items()
+        if value
+    }
+    for title in titles:
+        title_id = str(title.get("id") or "")
+        stamp = title.get("first_seen")
+        if not title_id or not stamp:
+            continue
+        current = first_seen.get(title_id)
+        if not current or str(stamp) < current:
+            first_seen[title_id] = str(stamp)
+        if not title.get("first_seen") or str(title.get("first_seen")) > first_seen[title_id]:
+            title["first_seen"] = first_seen[title_id]
+    state["first_seen"] = first_seen
+    return first_seen
 
 
 def episode_fingerprint_hash(title: dict[str, Any]) -> str:
