@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from primevideo_index.textutil import arabic_or_none, has_arabic
+
 
 def title_stamp(record: dict[str, Any]) -> str:
     return str(
@@ -116,7 +118,32 @@ def merge_title_record(
         merged["first_seen"] = first_seen
     if winner.get("last_seen") or loser.get("last_seen"):
         merged["last_seen"] = max(str(winner.get("last_seen") or ""), str(loser.get("last_seen") or ""))
+    merged["title_ar"] = arabic_or_none(winner.get("title_ar")) or arabic_or_none(loser.get("title_ar"))
+    merged["description_ar"] = arabic_or_none(winner.get("description_ar")) or arabic_or_none(loser.get("description_ar"))
+    merged["genres"] = _merge_arabic_genres(winner.get("genres") or [], loser.get("genres") or [])
+    if winner.get("arabic_checked_at") or loser.get("arabic_checked_at"):
+        merged["arabic_checked_at"] = max(
+            str(winner.get("arabic_checked_at") or ""),
+            str(loser.get("arabic_checked_at") or ""),
+        )
     return merged
+
+
+def _merge_arabic_genres(winner: list[Any], loser: list[Any]) -> list[dict[str, Any]]:
+    by_id: dict[str, dict[str, Any]] = {}
+    for item in list(loser) + list(winner):
+        if not isinstance(item, dict):
+            continue
+        key = str(item.get("id") or item.get("title_en") or item.get("title_ar") or "")
+        current = by_id.get(key) or {"id": item.get("id"), "title_ar": None, "title_en": None}
+        if has_arabic(item.get("title_ar")):
+            current["title_ar"] = item.get("title_ar")
+        if item.get("title_en"):
+            current["title_en"] = item.get("title_en")
+        elif item.get("title_ar") and not has_arabic(item.get("title_ar")) and not current.get("title_en"):
+            current["title_en"] = item.get("title_ar")
+        by_id[key] = current
+    return list(by_id.values())
 
 
 def newest_wins(

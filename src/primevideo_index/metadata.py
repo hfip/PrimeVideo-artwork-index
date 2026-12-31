@@ -6,8 +6,10 @@ from typing import Any
 from primevideo_index.artwork import extract_detail_images, merge_artwork
 from primevideo_index.hydration import detail_states
 from primevideo_index.textutil import (
+    arabic_or_none,
     clean_text,
     extract_detail_id,
+    has_arabic,
     primevideo_detail_url,
     strip_wrapping_quotes,
     year_from_date,
@@ -19,6 +21,12 @@ RUNTIME_RE = re.compile(
     re.I,
 )
 COUNT_RE = re.compile(r"(\d+)")
+
+
+def _utc_now() -> str:
+    from primevideo_index.state import utc_now
+
+    return utc_now()
 
 
 def runtime_to_seconds(value: Any) -> int | None:
@@ -97,7 +105,7 @@ def _genres(record: dict[str, Any], language: str) -> list[dict[str, Any]]:
         genres.append(
             {
                 "id": item.get("id"),
-                "title_ar": text if language == "ar" else None,
+                "title_ar": arabic_or_none(text) if language == "ar" else None,
                 "title_en": text if language == "en" else None,
             }
         )
@@ -188,10 +196,6 @@ def parse_episodes(
         images = extract_detail_images(record.get("images") if isinstance(record.get("images"), dict) else {})
         number = record.get("episodeNumber")
         title = clean_text(record.get("title") or "")
-        if not title:
-            title = f"الحلقة {number}" if language == "ar" and number is not None else (
-                f"Episode {number}" if number is not None else "Episode"
-            )
         episodes.append(
             {
                 "id": compact or str(gti),
@@ -200,9 +204,9 @@ def parse_episodes(
                 "season_id": season_id,
                 "season_number": str(season_number),
                 "number": int(number) if isinstance(number, int) or str(number).isdigit() else None,
-                "title_ar": title if language == "ar" else None,
-                "title_en": title if language == "en" else None,
-                "description_ar": clean_text(record.get("synopsis") or "") or None if language == "ar" else None,
+                "title_ar": arabic_or_none(title) if language == "ar" else None,
+                "title_en": title if language == "en" and title else None,
+                "description_ar": arabic_or_none(record.get("synopsis")) if language == "ar" else None,
                 "description_en": clean_text(record.get("synopsis") or "") or None if language == "en" else None,
                 "duration": record.get("duration")
                 if isinstance(record.get("duration"), int)
@@ -340,9 +344,11 @@ def merge_episodes(ar_eps: list[dict[str, Any]], en_eps: list[dict[str, Any]]) -
     for item in ar_eps:
         key = str(item.get("gti") or item.get("id"))
         current = by_id.get(key) or dict(item)
-        current["title_ar"] = item.get("title_ar") or current.get("title_ar") or current.get("title_en")
-        current["title_en"] = current.get("title_en") or item.get("title_en") or item.get("title_ar")
-        current["description_ar"] = item.get("description_ar") or current.get("description_ar")
+        current["title_ar"] = arabic_or_none(item.get("title_ar")) or arabic_or_none(current.get("title_ar"))
+        current["title_en"] = current.get("title_en") or item.get("title_en") or (
+            item.get("title_ar") if not has_arabic(item.get("title_ar")) else None
+        )
+        current["description_ar"] = arabic_or_none(item.get("description_ar")) or arabic_or_none(current.get("description_ar"))
         current["description_en"] = current.get("description_en") or item.get("description_en")
         current["thumbnail"] = item.get("thumbnail") or current.get("thumbnail")
         current["duration"] = current.get("duration") or item.get("duration")
@@ -350,10 +356,8 @@ def merge_episodes(ar_eps: list[dict[str, Any]], en_eps: list[dict[str, Any]]) -
         by_id[key] = current
     rows = list(by_id.values())
     for row in rows:
-        if not row.get("title_ar"):
-            row["title_ar"] = row.get("title_en") or (
-                f"الحلقة {row['number']}" if row.get("number") is not None else "حلقة"
-            )
+        row["title_ar"] = arabic_or_none(row.get("title_ar"))
+        row["description_ar"] = arabic_or_none(row.get("description_ar"))
         if not row.get("title_en"):
             row["title_en"] = row.get("title_ar")
     rows.sort(key=lambda item: (item.get("number") is None, item.get("number") or 0, str(item.get("id") or "")))
@@ -388,17 +392,16 @@ def build_title_record(
     season_rows = primary.get("seasons") or (detail_en.get("seasons") or [])
     if catalog_type != "MOVIE":
         compact = canonical_series_id(season_rows, str(compact))
-    title_ar = (
+    title_ar = arabic_or_none(
         (detail_ar.get("parent_title") if catalog_type != "MOVIE" else None)
         or detail_ar.get("title")
         or listing.get("title_ar")
-        or ""
     )
     title_en = (
         (detail_en.get("parent_title") if catalog_type != "MOVIE" else None)
         or detail_en.get("title")
         or listing.get("title_en")
-        or title_ar
+        or (detail_ar.get("title") if not has_arabic(detail_ar.get("title")) else None)
     )
     artwork = merge_artwork(
         listing_ar=listing.get("artwork_ar") or listing.get("artwork"),
@@ -443,8 +446,8 @@ def build_title_record(
                     "id": season_id,
                     "gti": row.get("gti") or ar_page.get("gti") or en_page.get("gti"),
                     "season_number": str(number),
-                    "title_ar": ar_page.get("title") or row.get("title") or f"الموسم {number}",
-                    "title_en": en_page.get("title") or row.get("title") or f"Season {number}",
+                    "title_ar": arabic_or_none(ar_page.get("title")),
+                    "title_en": en_page.get("title") or (row.get("title") if not has_arabic(row.get("title")) else None) or f"Season {number}",
                     "episode_count": int(declared or len(episodes) or 0),
                     "episodes_partial": partial,
                     "episodes": episodes,
@@ -471,10 +474,11 @@ def build_title_record(
             }
         ),
         "type": catalog_type,
-        "title_ar": title_ar or title_en or "",
-        "title_en": title_en or title_ar or None,
-        "description_ar": detail_ar.get("synopsis") or listing.get("synopsis_ar"),
+        "title_ar": title_ar,
+        "title_en": title_en or None,
+        "description_ar": arabic_or_none(detail_ar.get("synopsis") or listing.get("synopsis_ar")),
         "description_en": detail_en.get("synopsis") or listing.get("synopsis_en"),
+        "arabic_checked_at": _utc_now() if detail_ar else None,
         "year": detail_ar.get("year") or detail_en.get("year") or year_from_date(listing.get("year")),
         "genres": merge_genres(detail_ar.get("genres") or [], detail_en.get("genres") or []),
         "people": merge_people(detail_ar.get("people") or [], detail_en.get("people") or []),

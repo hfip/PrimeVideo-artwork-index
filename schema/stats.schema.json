@@ -38,6 +38,12 @@
     "poster_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
     "logo_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
     "backdrop_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "arabic_title_coverage": { "type": "integer", "minimum": 0 },
+    "arabic_title_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "arabic_synopsis_coverage": { "type": "integer", "minimum": 0 },
+    "arabic_synopsis_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "arabic_genre_coverage": { "type": "integer", "minimum": 0 },
+    "arabic_genre_coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
     "observed_region": { "type": ["string", "null"] }
   },
   "$defs": {

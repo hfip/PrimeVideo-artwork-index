@@ -4,6 +4,7 @@ import re
 import unicodedata
 from typing import Any
 
+ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF]")
 ARABIC_DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
 ARABIC_TATWEEL = "\u0640"
 NON_ALNUM = re.compile(r"[^\w\s]+", re.UNICODE)
@@ -11,6 +12,15 @@ SPACES = re.compile(r"\s+")
 YEAR_RE = re.compile(r"(19|20)\d{2}")
 DETAIL_ID_RE = re.compile(r"/detail/([A-Za-z0-9]+)(?:/|$|\?)")
 GTI_RE = re.compile(r"amzn1\.dv\.gti\.[0-9a-fA-F-]+")
+
+
+def has_arabic(value: Any) -> bool:
+    return bool(value) and bool(ARABIC_SCRIPT.search(str(value)))
+
+
+def arabic_or_none(value: Any) -> str | None:
+    text = clean_text(value)
+    return text if has_arabic(text) else None
 
 
 def clean_text(value: Any) -> str:

@@ -129,6 +129,7 @@ def write_json(path: Path, payload: Any, *, compact: bool = False) -> bool:
 def catalog_entry(title: dict[str, Any], recent_ids: set[str] | None = None) -> dict[str, Any]:
     art = title.get("artwork") or {}
     recent_ids = recent_ids or set()
+    genres_ar = [g.get("title_ar") for g in title.get("genres") or [] if g and g.get("title_ar")]
     genres = [g.get("title_ar") or g.get("title_en") for g in title.get("genres") or [] if g]
     return {
         "id": title.get("id"),
@@ -141,6 +142,7 @@ def catalog_entry(title: dict[str, Any], recent_ids: set[str] | None = None) -> 
         "title_en": title.get("title_en"),
         "year": title.get("year"),
         "genres": genres,
+        "genres_ar": genres_ar,
         "rating": title.get("rating"),
         "imdb_score": title.get("imdb_score"),
         "available": bool(title.get("available", True)),
@@ -185,6 +187,15 @@ def build_stats(titles: list[dict[str, Any]], *, generated_at: str, region: str 
     backdrops = sum(1 for t in titles if (t.get("artwork") or {}).get("backdrop") or t.get("backdrop"))
     total = len(titles)
     episodes = sum(int(t.get("episode_count") or 0) for t in titles)
+    from primevideo_index.textutil import has_arabic
+
+    arabic_titles = sum(1 for t in titles if has_arabic(t.get("title_ar")))
+    arabic_synopses = sum(1 for t in titles if has_arabic(t.get("description_ar")))
+    arabic_genres = sum(
+        1
+        for t in titles
+        if any(has_arabic((genre or {}).get("title_ar")) for genre in (t.get("genres") or []) if isinstance(genre, dict))
+    )
 
     def pct(part: int) -> float:
         return round((part / total) * 100, 1) if total else 0.0
@@ -205,6 +216,12 @@ def build_stats(titles: list[dict[str, Any]], *, generated_at: str, region: str 
         "poster_coverage_pct": pct(posters),
         "logo_coverage_pct": pct(logos),
         "backdrop_coverage_pct": pct(backdrops),
+        "arabic_title_coverage": arabic_titles,
+        "arabic_title_coverage_pct": pct(arabic_titles),
+        "arabic_synopsis_coverage": arabic_synopses,
+        "arabic_synopsis_coverage_pct": pct(arabic_synopses),
+        "arabic_genre_coverage": arabic_genres,
+        "arabic_genre_coverage_pct": pct(arabic_genres),
         "observed_region": region,
     }
 
@@ -621,6 +638,7 @@ def compact_catalog_entry(entry: dict[str, Any]) -> dict[str, Any]:
         "title_en",
         "year",
         "genres",
+        "genres_ar",
         "rating",
         "imdb_score",
         "available",
@@ -733,6 +751,9 @@ def export_outputs(
     state: dict[str, Any],
 ) -> dict[str, Any]:
     generated_at = utc_now()
+    from primevideo_index.arabic import sanitize_arabic_fields
+
+    titles = [sanitize_arabic_fields(title) for title in titles]
     for title in titles:
         if title.get("title_ar"):
             title["title_ar"] = strip_wrapping_quotes(title.get("title_ar"))
