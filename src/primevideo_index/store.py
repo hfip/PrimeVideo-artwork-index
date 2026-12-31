@@ -495,11 +495,11 @@ Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/d
 
 | File | Purpose |
 | --- | --- |
-| `data/catalog.json` | Lightweight title index for search and filters |
+| `data/catalog.json` | Full compact title index, published as `data-latest` asset `catalog.json.gz` and rebuilt locally from title records or `data/catalog/` shards |
 | `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
 | `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
-| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
+| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint. Bulky `resolved_ids`, `titles`, and `listing_artwork` maps are published as `data-latest` asset `state-bulk.json.gz` |
 | `{SQLITE_RELEASE_URL}` | Gzipped normalized SQLite database |
 | `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/manifest.json` | Release shard list with SHA-256 checksums |
 | `https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/titles-<prefix>.json.gz` | Full title records sharded by the first two id characters |
@@ -778,10 +778,21 @@ def export_outputs(
     compacted = compact_state(state)
     state.clear()
     state.update(compacted)
+    if titles and not (state.get("resolved_ids") or state.get("titles")):
+        from primevideo_index.bulk_store import rebuild_bulk_from_records
+
+        rebuilt = rebuild_bulk_from_records(titles)
+        state["resolved_ids"] = rebuilt["resolved_ids"]
+        state["titles"] = rebuilt["titles"]
+        if not state.get("listing_artwork"):
+            state["listing_artwork"] = rebuilt["listing_artwork"]
     (data_dir / "state.json").write_text(
         json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
+    from primevideo_index.bulk_store import write_bulk_release_assets
+
+    write_bulk_release_assets(data_dir)
     write_sqlite(data_dir / "primevideo.sqlite", titles)
 
     for title in titles:

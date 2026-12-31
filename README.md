@@ -28,15 +28,16 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 
 | File | Contents |
 | --- | --- |
-| `data/catalog.json` | Full compact title index for search and filters. Kept in git because it is about 21 MB |
+| `data/catalog.json` | Full compact title index for search and filters. Published as the `data-latest` asset `catalog.json.gz` and rebuilt locally. Not committed. |
 | `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
 | `docs/data/titles/<id>.json` | Compact title details for the dashboard: descriptions, people, and episode summaries |
 | `docs/data/catalog/` | Sharded dashboard search index. `docs/data/catalog.json` is not published |
 | `data/recent.json` | Recently added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, episode totals, artwork coverage, observed region, and last update time |
-| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint |
+| `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint. Bulky resolved-id, title, and listing-artwork maps are published as `state-bulk.json.gz`. |
 | `data/primevideo.sqlite.gz` | Gzipped relational database after `VACUUM`, generated locally and published as a release asset. Not committed. Tables: `titles`, `seasons`, `episodes`, `artwork`, `genres`, `people` |
 | `data-latest` release `titles-<prefix>.json.gz` | Full title records sharded by the first two id characters, with SHA-256 checksums in `manifest.json` |
+| `data-latest` release `catalog.json.gz` and `state-bulk.json.gz` | Full catalog and bulky crawl maps restored and checksum-verified before each indexer run |
 | `data/titles/<id>.json` | Local working copy restored from the release shards at the start of each indexer run. Not committed after the first successful shard publish |
 | `docs/feed.xml` | Atom feed of new titles and episodes |
 | `docs/` | Static dashboard published on GitHub Pages |

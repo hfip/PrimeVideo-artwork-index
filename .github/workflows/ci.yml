@@ -18,7 +18,7 @@ jobs:
           pip install -e ".[dev]"
       - name: Run tests
         run: pytest -q
-      - name: Restore full title records when git no longer stores them
+      - name: Restore full title records and bulky catalog state
         run: python -m primevideo_index --mode restore-titles --json
       - name: Validate committed data
         run: python -m primevideo_index --mode validate
