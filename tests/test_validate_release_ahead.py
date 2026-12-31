@@ -4,7 +4,7 @@ from pathlib import Path
 from primevideo_index.state import empty_state
 from primevideo_index.store import export_outputs
 from primevideo_index.validate import validate_dataset
-from tests.test_export import _title
+from test_export import _title
 
 
 def _prepare(tmp_path: Path, titles: list[dict]) -> Path:
