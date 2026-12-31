@@ -27,6 +27,8 @@ def build_parser() -> argparse.ArgumentParser:
             "merge-shards",
             "restore-titles",
             "verify-release",
+            "arabic-shard",
+            "merge-arabic",
         ),
         default="backfill",
         help="Run mode",
@@ -64,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--shard-output", default=None, help="Directory for shard title files and the shard report")
     parser.add_argument("--shard-input", default=None, help="Directory containing downloaded shard outputs")
     parser.add_argument("--seed-url", default=None, help="Public id-list URL used only to extract Prime Video ids")
+    parser.add_argument("--recheck-arabic", action="store_true", help="Recheck titles that already have an Arabic lookup timestamp")
     return parser
 
 
@@ -83,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         pause=args.pause,
         workers=args.workers,
         time_budget_minutes=args.time_budget_minutes,
+        recheck_arabic=args.recheck_arabic,
     )
     indexer = Indexer(settings)
     indexer.shard_index = args.shard_index

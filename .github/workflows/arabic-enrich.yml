@@ -1,0 +1,369 @@
+name: Arabic metadata enrichment
+
+on:
+  workflow_dispatch:
+    inputs:
+      shard_count:
+        description: "Number of parallel Arabic enrichment shards"
+        required: false
+        default: "20"
+      time_budget_minutes:
+        description: "Per-shard time budget in minutes"
+        required: false
+        default: "110"
+      max_titles:
+        description: "Maximum titles per shard. Use 0 for no cap."
+        required: false
+        default: "0"
+      recheck:
+        description: "Recheck titles that already have an Arabic lookup timestamp"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      salvage_run_id:
+        description: "If set, skip fetching and merge artifacts from this earlier run id"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: update-index
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: ${{ github.event.inputs.salvage_run_id == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      shards: ${{ steps.matrix.outputs.shards }}
+      shard_count: ${{ steps.matrix.outputs.shard_count }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Restore previous full title records
+        run: python -m primevideo_index --mode restore-titles --json
+      - name: Build shard matrix
+        id: matrix
+        env:
+          SHARD_COUNT: ${{ github.event.inputs.shard_count || '20' }}
+        run: |
+          python - <<'PY'
+          import json, os
+          count = max(1, min(20, int(os.environ.get("SHARD_COUNT") or 20)))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write("shards=" + json.dumps(list(range(count))) + "\n")
+              handle.write(f"shard_count={count}\n")
+          PY
+      - name: Upload prepared marker
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared-state
+          path: data/stats.json
+          if-no-files-found: error
+
+  enrich:
+    needs: prepare
+    if: ${{ github.event.inputs.salvage_run_id == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Restore previous full title records
+        run: python -m primevideo_index --mode restore-titles --json
+      - name: Enrich shard chunk 1
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
+          RECHECK: ${{ github.event.inputs.recheck || 'false' }}
+        run: |
+          extra=""
+          if [ "$RECHECK" = "true" ]; then extra="--recheck-arabic"; fi
+          python -m primevideo_index --mode arabic-shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --max-titles "$MAX_TITLES" --workers 1 --pause 0.4 --time-budget-minutes 20 $extra --json
+      - name: Upload shard chunk 1
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-1
+          path: shard-output
+          if-no-files-found: warn
+      - name: Enrich shard chunk 2
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
+          RECHECK: ${{ github.event.inputs.recheck || 'false' }}
+        run: |
+          extra=""
+          if [ "$RECHECK" = "true" ]; then extra="--recheck-arabic"; fi
+          python -m primevideo_index --mode arabic-shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --max-titles "$MAX_TITLES" --workers 1 --pause 0.4 --time-budget-minutes 20 $extra --json
+      - name: Upload shard chunk 2
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-2
+          path: shard-output
+          if-no-files-found: warn
+      - name: Enrich shard chunk 3
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
+          RECHECK: ${{ github.event.inputs.recheck || 'false' }}
+        run: |
+          extra=""
+          if [ "$RECHECK" = "true" ]; then extra="--recheck-arabic"; fi
+          python -m primevideo_index --mode arabic-shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --max-titles "$MAX_TITLES" --workers 1 --pause 0.4 --time-budget-minutes 20 $extra --json
+      - name: Upload shard chunk 3
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-3
+          path: shard-output
+          if-no-files-found: warn
+      - name: Enrich shard chunk 4
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
+          RECHECK: ${{ github.event.inputs.recheck || 'false' }}
+        run: |
+          extra=""
+          if [ "$RECHECK" = "true" ]; then extra="--recheck-arabic"; fi
+          python -m primevideo_index --mode arabic-shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --max-titles "$MAX_TITLES" --workers 1 --pause 0.4 --time-budget-minutes 20 $extra --json
+      - name: Upload shard chunk 4
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-4
+          path: shard-output
+          if-no-files-found: warn
+      - name: Enrich shard chunk 5
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
+          RECHECK: ${{ github.event.inputs.recheck || 'false' }}
+        run: |
+          extra=""
+          if [ "$RECHECK" = "true" ]; then extra="--recheck-arabic"; fi
+          python -m primevideo_index --mode arabic-shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --max-titles "$MAX_TITLES" --workers 1 --pause 0.4 --time-budget-minutes 20 $extra --json
+      - name: Upload shard chunk 5
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-5
+          path: shard-output
+          if-no-files-found: warn
+      - name: Enrich shard chunk 6
+        if: ${{ success() }}
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.prepare.outputs.shard_count }}
+          MAX_TITLES: ${{ github.event.inputs.max_titles || '0' }}
+          RECHECK: ${{ github.event.inputs.recheck || 'false' }}
+          TIME_BUDGET: ${{ github.event.inputs.time_budget_minutes || '110' }}
+        run: |
+          extra=""
+          if [ "$RECHECK" = "true" ]; then extra="--recheck-arabic"; fi
+          budget=$(python - <<'PY'
+          import os
+          print(max(10, int(float(os.environ.get("TIME_BUDGET") or 110)) - 100))
+          PY
+          )
+          python -m primevideo_index --mode arabic-shard --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --shard-output shard-output --max-titles "$MAX_TITLES" --workers 1 --pause 0.4 --time-budget-minutes "$budget" $extra --json
+      - name: Upload shard chunk 6
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}-6
+          path: shard-output
+          if-no-files-found: warn
+
+  merge:
+    needs: [prepare, enrich]
+    if: ${{ github.event.inputs.salvage_run_id == '' && !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Restore previous full title records
+        run: python -m primevideo_index --mode restore-titles --json
+      - name: Download shard outputs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m primevideo_index.salvage_artifacts --run-id "$GITHUB_RUN_ID" --output artifacts --expected-shards "${{ needs.prepare.outputs.shard_count }}" --json
+      - name: Merge Arabic shards and export
+        run: |
+          mkdir -p shard-input
+          python - <<'PY'
+          import re, shutil
+          from pathlib import Path
+          latest = {}
+          for path in Path("artifacts").glob("shard-*"):
+              match = re.fullmatch(r"shard-(\d+)(?:-(\d+))?", path.name)
+              if not match or not path.is_dir():
+                  continue
+              shard = int(match.group(1))
+              chunk = int(match.group(2) or 0)
+              if shard not in latest or chunk >= latest[shard][0]:
+                  latest[shard] = (chunk, path)
+          for _shard, (_chunk, path) in latest.items():
+              shutil.copytree(path, Path("shard-input") / path.name, dirs_exist_ok=True)
+          PY
+          python -m primevideo_index --mode merge-arabic --shard-input shard-input --json
+      - name: Validate exported index
+        run: python -m primevideo_index --mode validate --json
+      - name: Stop tracking generated bulk files
+        run: |
+          git rm -r --cached --ignore-unmatch data/titles
+          git rm -r --cached --ignore-unmatch data/release-remote-check
+          git rm --cached --ignore-unmatch data/catalog.json
+      - name: Commit Arabic metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
+          if git diff --cached --quiet; then
+            echo "No file changes."
+            exit 0
+          fi
+          python -m primevideo_index.publish "Enrich Prime Video Arabic metadata"
+      - name: Publish SQLite and title release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/primevideo.sqlite.gz ]; then
+            echo "Missing data/primevideo.sqlite.gz"
+            exit 1
+          fi
+          if [ ! -f data/release/manifest.json ]; then
+            echo "Missing data/release/manifest.json"
+            exit 1
+          fi
+          if ! gh release view data-latest >/dev/null 2>&1; then
+            gh release create data-latest \
+              --title "Latest index data" \
+              --notes "Rolling snapshot of full title shards, the gzipped SQLite database, and a checksum manifest." \
+              --latest=false
+          fi
+          gh release upload data-latest data/primevideo.sqlite.gz --clobber
+          gh release upload data-latest data/release/manifest.json --clobber
+          gh release upload data-latest data/release/titles-*.json.gz --clobber
+          gh release upload data-latest data/release/catalog.json.gz --clobber
+          gh release upload data-latest data/release/state-bulk.json.gz --clobber
+          python -m primevideo_index --mode verify-release --json
+
+  salvage:
+    if: ${{ github.event.inputs.salvage_run_id != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+      - name: Restore previous full title records
+        run: python -m primevideo_index --mode restore-titles --json
+      - name: Download artifacts from the earlier run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SALVAGE_RUN_ID: ${{ github.event.inputs.salvage_run_id }}
+        run: python -m primevideo_index.salvage_artifacts --run-id "$SALVAGE_RUN_ID" --output artifacts --expected-shards "${{ github.event.inputs.shard_count || '20' }}" --json
+      - name: Merge salvaged Arabic shards and export
+        run: |
+          if [ ! -f artifacts/prepared-state/stats.json ] && [ ! -f artifacts/prepared-state/state.json ]; then
+            echo "Missing prepared-state artifact on run ${{ github.event.inputs.salvage_run_id }}"
+            exit 1
+          fi
+          mkdir -p shard-input
+          python - <<'PY'
+          import re, shutil
+          from pathlib import Path
+          latest = {}
+          for path in Path("artifacts").glob("shard-*"):
+              match = re.fullmatch(r"shard-(\d+)(?:-(\d+))?", path.name)
+              if not match or not path.is_dir():
+                  continue
+              shard = int(match.group(1))
+              chunk = int(match.group(2) or 0)
+              if shard not in latest or chunk >= latest[shard][0]:
+                  latest[shard] = (chunk, path)
+          for _shard, (_chunk, path) in latest.items():
+              shutil.copytree(path, Path("shard-input") / path.name, dirs_exist_ok=True)
+          PY
+          python -m primevideo_index --mode merge-arabic --shard-input shard-input --json
+      - name: Validate exported index
+        run: python -m primevideo_index --mode validate --json
+      - name: Stop tracking generated bulk files
+        run: |
+          git rm -r --cached --ignore-unmatch data/titles
+          git rm -r --cached --ignore-unmatch data/release-remote-check
+          git rm --cached --ignore-unmatch data/catalog.json
+      - name: Commit salvaged Arabic metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data docs/feed.xml llms.txt docs/llms.txt
+          if git diff --cached --quiet; then
+            echo "No file changes."
+            exit 0
+          fi
+          python -m primevideo_index.publish "Salvage Prime Video Arabic metadata"
+      - name: Publish SQLite and title release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload data-latest data/primevideo.sqlite.gz --clobber
+          gh release upload data-latest data/release/manifest.json --clobber
+          gh release upload data-latest data/release/titles-*.json.gz --clobber
+          gh release upload data-latest data/release/catalog.json.gz --clobber
+          gh release upload data-latest data/release/state-bulk.json.gz --clobber
+          python -m primevideo_index --mode verify-release --json

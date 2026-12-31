@@ -58,10 +58,14 @@
         "gti": { "type": ["string", "null"] },
         "type": { "type": "string", "enum": ["MOVIE", "SERIES", "PROGRAM"] },
         "type_ar": { "type": "string", "enum": ["فيلم", "مسلسل", "برنامج"] },
-        "title_ar": { "type": "string" },
+        "title_ar": { "type": ["string", "null"] },
         "title_en": { "type": ["string", "null"] },
         "year": { "type": ["integer", "null"] },
         "genres": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "genres_ar": {
           "type": "array",
           "items": { "type": "string" }
         },

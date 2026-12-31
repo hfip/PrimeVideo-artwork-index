@@ -67,7 +67,7 @@ function normalizeSearchText(value) {
 
 function catalogSearchText(item) {
   return normalizeSearchText(
-    [item.title_ar, item.title_en, item.id, item.gti, item.year, item.rating, ...(item.genres || [])]
+    [item.title_ar, item.title_en, item.id, item.gti, item.year, item.rating, ...(item.genres_ar || []), ...(item.genres || [])]
       .filter(Boolean)
       .join(" ")
   );
@@ -126,6 +126,11 @@ function titleOf(item) {
   return item.title_ar || item.title_en || "بدون عنوان";
 }
 
+function displayGenres(item) {
+  const arabic = (item.genres_ar || []).filter(Boolean);
+  return arabic.length ? arabic : (item.genres || []);
+}
+
 function fillSelect(select, values) {
   const current = select.value;
   const first = select.querySelector("option");
@@ -182,7 +187,7 @@ function filteredTitles() {
     if (art === "backdrop" && !item.has_backdrop) return false;
     if (art === "missing" && item.artwork_complete) return false;
     if (recent === "recent" && !(item.recent || state.recentIds.has(item.id))) return false;
-    if (genre !== "all" && !(item.genres || []).includes(genre)) return false;
+    if (genre !== "all" && !(displayGenres(item).includes(genre))) return false;
     return true;
   });
 
@@ -232,7 +237,7 @@ function renderCatalog() {
           <div class="card-body">
             <h3>${escapeHtml(titleOf(item))}</h3>
             <div class="meta">${escapeHtml(item.title_en || "")} ${item.year ? "· " + escapeHtml(item.year) : ""}</div>
-            <div class="meta">${escapeHtml((item.genres || []).slice(0, 2).join("، "))}${item.episode_count ? " · " + escapeHtml(item.episode_count) + " حلقة" : ""}</div>
+            <div class="meta">${escapeHtml(displayGenres(item).slice(0, 2).join("، "))}${item.episode_count ? " · " + escapeHtml(item.episode_count) + " حلقة" : ""}</div>
             <div class="logo-row">${logoUrl ? `<img src="${escapeHtml(logoUrl)}"${logoFallback && logoFallback !== logoUrl ? ` data-fallback="${escapeHtml(logoFallback)}"` : ""} alt="شعار ${escapeHtml(titleOf(item))}" loading="lazy" decoding="async" />` : "<span class='meta'>لا يوجد شعار</span>"}</div>
           </div>
         </button>
@@ -354,7 +359,7 @@ async function openModal(id) {
         <p class="meta">${escapeHtml(item.title_en || "")} ${item.year ? "· " + escapeHtml(item.year) : ""} · ${escapeHtml(TYPE_LABELS[item.type] || item.type)}</p>
         <p>${escapeHtml(details.description_ar || details.description_en || "لا يوجد وصف.")}</p>
         <div class="meta-grid">
-          <div><strong>التصنيف</strong><div class="meta">${escapeHtml((item.genres || []).join("، ") || "—")}</div></div>
+          <div><strong>التصنيف</strong><div class="meta">${escapeHtml(displayGenres(item).join("، ") || "—")}</div></div>
           <div><strong>طاقم العمل</strong><div class="meta">${escapeHtml(peopleLine(details.people, "cast"))}</div></div>
           <div><strong>الإخراج</strong><div class="meta">${escapeHtml(peopleLine(details.people, "director"))}</div></div>
           <div><strong>التقييم</strong><div class="meta">${escapeHtml(item.rating || "—")}${item.imdb_score ? " · IMDb " + escapeHtml(item.imdb_score) : ""}</div></div>
@@ -398,7 +403,7 @@ async function boot() {
       });
       fillSelect(
         els.genreFilter,
-        new Set(state.titles.flatMap((item) => item.genres || []).filter(Boolean))
+        new Set(state.titles.flatMap((item) => displayGenres(item)).filter(Boolean))
       );
       renderAll();
     };

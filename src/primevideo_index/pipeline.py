@@ -76,8 +76,6 @@ def title_has_gap(title: dict[str, Any]) -> bool:
     art = title.get("artwork") or {}
     if not (art.get("poster") or title.get("poster")):
         return True
-    if not str(title.get("title_ar") or "").strip():
-        return True
     if title.get("type") == "MOVIE":
         return False
     declared = int(title.get("episode_count") or 0)
@@ -775,12 +773,16 @@ class Indexer:
             return self.restore_titles()
         if mode == "verify-release":
             return self.verify_release()
-        if mode in {"shard", "merge-shards", "backfill", "daily", "auto", "export"}:
+        if mode in {"shard", "merge-shards", "arabic-shard", "merge-arabic", "backfill", "daily", "auto", "export"}:
             self.restore_titles()
         if mode == "shard":
             return self.run_shard()
         if mode == "merge-shards":
             return self.merge_shards()
+        if mode == "arabic-shard":
+            return self.run_arabic_shard()
+        if mode == "merge-arabic":
+            return self.merge_arabic_shards()
 
         self.settings.data_dir.mkdir(parents=True, exist_ok=True)
         try:
@@ -1108,6 +1110,119 @@ class Indexer:
         checkpoint()
         report["mode"] = "shard"
         return report
+
+    def run_arabic_shard(self) -> dict[str, Any]:
+        from primevideo_index.arabic import apply_arabic_detail, needs_arabic_enrichment, shard_for_title
+
+        output = Path(self.shard_output or (self.settings.root / "shard-output"))
+        titles_out = output / "titles"
+        titles_out.mkdir(parents=True, exist_ok=True)
+        self.load_robots()
+        existing = load_existing_titles(self.settings.data_dir)
+        shard_count = max(1, int(self.shard_count or 1))
+        shard_index = int(self.shard_index or 0)
+        assigned = [
+            title_id
+            for title_id, record in sorted(existing.items())
+            if shard_for_title(title_id, shard_count) == shard_index
+            and needs_arabic_enrichment(record, recheck=self.settings.recheck_arabic)
+        ]
+        if self.settings.max_titles:
+            assigned = assigned[: int(self.settings.max_titles)]
+        report_path = output / "shard-result.json"
+        report = {
+            "shard_index": shard_index,
+            "shard_count": shard_count,
+            "assigned": len(assigned),
+            "completed": [],
+            "failed": {},
+            "leftover": [],
+            "arabic_titles": 0,
+        }
+        if report_path.exists():
+            try:
+                previous = json.loads(report_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                previous = {}
+            if isinstance(previous, dict):
+                report["completed"].extend(str(item) for item in previous.get("completed") or [])
+                report["arabic_titles"] = int(previous.get("arabic_titles") or 0)
+        done = set(report["completed"])
+
+        def checkpoint() -> None:
+            report["time_budget_hit"] = bool(self.time_budget_hit)
+            report["elapsed_seconds"] = round(self.elapsed_seconds(), 1)
+            write_json(report_path, report, compact=True)
+
+        for title_id in assigned:
+            if title_id in done or (titles_out / f"{title_id}.json").exists():
+                if title_id not in done:
+                    report["completed"].append(title_id)
+                    done.add(title_id)
+                continue
+            if self.budget_exceeded():
+                report["leftover"].append(title_id)
+                continue
+            detail, _related = self._fetch_detail(title_id, "ar")
+            if detail is None:
+                report["failed"][title_id] = "arabic detail unavailable"
+                report["leftover"].append(title_id)
+                checkpoint()
+                continue
+            updated = apply_arabic_detail(existing[title_id], detail)
+            write_json(titles_out / f"{title_id}.json", updated, compact=True)
+            report["completed"].append(title_id)
+            done.add(title_id)
+            if updated.get("title_ar"):
+                report["arabic_titles"] += 1
+            with self._page_cache_lock:
+                self._page_cache.clear()
+            checkpoint()
+        checkpoint()
+        report["mode"] = "arabic-shard"
+        report["completed_count"] = len(report["completed"])
+        return report
+
+    def merge_arabic_shards(self) -> dict[str, Any]:
+        source = Path(self.shard_input or (self.settings.root / "shard-input"))
+        if not source.exists():
+            raise PipelineError(f"Shard input directory does not exist: {source}")
+        state = load_state(self.settings.data_dir / "state.json")
+        existing = load_existing_titles(self.settings.data_dir)
+        titles_dir = self.settings.data_dir / "titles"
+        titles_dir.mkdir(parents=True, exist_ok=True)
+        copied = 0
+        leftover = 0
+        for result_path in sorted(source.rglob("shard-result.json")):
+            report = json.loads(result_path.read_text(encoding="utf-8"))
+            leftover += len(report.get("leftover") or [])
+            shard_titles = result_path.parent / "titles"
+            if not shard_titles.exists():
+                continue
+            for title_path in shard_titles.glob("*.json"):
+                record = json.loads(title_path.read_text(encoding="utf-8"))
+                title_id = str(record.get("id") or title_path.stem)
+                merged = merge_title_record(existing.get(title_id), record)
+                existing[title_id] = merged
+                write_json(titles_dir / f"{title_id}.json", merged, compact=True)
+                copied += 1
+        titles = list(existing.values())
+        exported = export_outputs(
+            data_dir=self.settings.data_dir,
+            docs_data_dir=self.settings.docs_data_dir,
+            root=self.settings.root,
+            titles=titles,
+            state=state,
+        )
+        save_state(self.settings.data_dir / "state.json", state)
+        return {
+            "mode": "merge-arabic",
+            "copied_titles": copied,
+            "leftover": leftover,
+            "titles": len(titles),
+            "stats": exported["stats"],
+            "fingerprint": exported["fingerprint"],
+        }
 
     def merge_shards(self) -> dict[str, Any]:
         source = Path(self.shard_input or (self.settings.root / "shard-input"))

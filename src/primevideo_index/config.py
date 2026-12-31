@@ -98,6 +98,7 @@ class Settings:
     pause: float = DEFAULT_PAUSE
     workers: int = DEFAULT_WORKERS
     time_budget_minutes: float = DEFAULT_TIME_BUDGET_MINUTES
+    recheck_arabic: bool = False
 
 
 def load_settings(
@@ -108,6 +109,7 @@ def load_settings(
     pause: float | None = None,
     workers: int | None = None,
     time_budget_minutes: float | None = None,
+    recheck_arabic: bool = False,
     root: Path | None = None,
 ) -> Settings:
     base = (root or repo_root()).resolve()
@@ -125,4 +127,5 @@ def load_settings(
             if time_budget_minutes is None
             else max(0.0, float(time_budget_minutes))
         ),
+        recheck_arabic=bool(recheck_arabic),
     )
