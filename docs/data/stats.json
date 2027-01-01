@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T18:43:37Z",
-  "last_updated": "2026-12-31T18:43:37Z",
+  "generated_at": "2026-12-31T23:29:49Z",
+  "last_updated": "2026-12-31T23:29:49Z",
   "total_titles": 129144,
   "available_titles": 129144,
   "unavailable_titles": 0,
@@ -14,5 +14,11 @@
   "poster_coverage_pct": 99.9,
   "logo_coverage_pct": 8.4,
   "backdrop_coverage_pct": 99.5,
+  "arabic_title_coverage": 2646,
+  "arabic_title_coverage_pct": 2.0,
+  "arabic_synopsis_coverage": 3569,
+  "arabic_synopsis_coverage_pct": 2.8,
+  "arabic_genre_coverage": 129130,
+  "arabic_genre_coverage_pct": 100.0,
   "observed_region": "NA"
 }
