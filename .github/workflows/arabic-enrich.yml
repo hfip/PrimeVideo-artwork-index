@@ -212,7 +212,7 @@ jobs:
     needs: [prepare, enrich]
     if: ${{ github.event.inputs.salvage_run_id == '' && !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
         with:
@@ -296,7 +296,7 @@ jobs:
   salvage:
     if: ${{ github.event.inputs.salvage_run_id != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
         with:
