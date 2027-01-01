@@ -30,7 +30,7 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | --- | --- |
 | `data/` | Canonical generated dataset. Treat as indexer output. |
 | `data/catalog.json` | Lightweight title index for search, browse, and matching. Compact JSON. Published as `data-latest` asset `catalog.json.gz`. Not committed. |
-| `data/catalog/` | Sharded search index used by the dashboard. |
+| `data/catalog/` | Sharded catalog index rebuilt locally. The dashboard uses generated `docs/data/browse/` pages. |
 | `data/recent.json` | Rolling list of recently detected titles, seasons, episodes, and removals. Pretty-printed JSON. Cap: 250 items. |
 | `data/stats.json` | Counts, artwork coverage, observed region, and last update time. Pretty-printed JSON. |
 | `data/state.json` | Compact crawl queue, listing ids, first-seen dates, unavailable ids, and content fingerprint. Compact JSON. Indexer-internal. Bulky `resolved_ids`, `titles`, and `listing_artwork` maps live in `data-latest` asset `state-bulk.json.gz`. |
@@ -42,7 +42,7 @@ The indexer stores publicly accessible metadata and reference URLs only. It does
 | `data-latest` `state-bulk.json.gz` | Bulky crawl maps restored before each indexer run. A failed restore leaves the committed state file unchanged. |
 | `docs/` | Static GitHub Pages dashboard (`index.html`, `app.js`, `styles.css`). |
 | `docs/feed.xml` | Generated Atom feed of new titles and episodes. |
-| `docs/data/` | Pages mirror of the sharded catalog, `recent.json`, `stats.json`, and slim `titles/<id>.json` details. |
+| `docs/data/` | Pages mirror of paged browse files, `recent.json`, `stats.json`, and slim `titles/<id>.json` details. |
 | `schema/` | JSON Schema (draft 2020-12) for catalog, stats, recent, title records, and the release manifest. |
 | `docs/schema/` | Pages mirror of `schema/`. |
 | `src/primevideo_index/` | Indexer source. Change behavior here. |
@@ -68,7 +68,7 @@ Public URLs:
 | --- | --- |
 | Detect whether the catalog changed | `data/stats.json` |
 | Daily or recent deltas | `data/recent.json` |
-| Search, browse, filter | `data/catalog/index.json` shards, or `data-latest` asset `catalog.json.gz` |
+| Search, browse, filter | `data/catalog/index.json` shards, `data-latest` asset `catalog.json.gz`, or dashboard `docs/data/browse/` pages |
 | Dashboard details | `docs/data/titles/<id>.json` |
 | Seasons, episodes, descriptions, people, or full artwork | `data-latest` shard `titles-<prefix>.json.gz` for the first two id characters |
 | Bulk SQL analytics | Download the `data-latest` SQLite asset |

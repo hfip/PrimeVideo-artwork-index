@@ -4,15 +4,23 @@ const TYPE_LABELS = {
   MOVIE: "فيلم",
 };
 
-const PAGE_SIZE = 48;
+const PAGE_SIZE = 50;
 
 const state = {
-  titles: [],
   updates: [],
   stats: {},
   recentIds: new Set(),
   details: {},
-  visibleCount: PAGE_SIZE,
+  cards: {},
+  browse: null,
+  searchIndex: null,
+  idCache: {},
+  cardShardCache: {},
+  searchCache: {},
+  page: 1,
+  pageCount: 1,
+  resultCount: 0,
+  requestId: 0,
   activeModalId: null,
 };
 
@@ -33,7 +41,7 @@ const els = {
   modeBanner: document.getElementById("modeBanner"),
   modal: document.getElementById("detailModal"),
   modalBody: document.getElementById("modalBody"),
-  loadMoreBtn: document.getElementById("loadMoreBtn"),
+  pager: document.getElementById("pager"),
 };
 
 function escapeHtml(value) {
@@ -78,32 +86,6 @@ function catalogUrl(path, version) {
   return `${path}?v=${encodeURIComponent(version)}`;
 }
 
-const CATALOG_BATCH_SIZE = 4;
-
-async function loadCatalog(onPartial) {
-  const manifest = await loadJson("data/catalog/index.json");
-  const version = manifest.generated_at || "";
-  const shards = manifest.shards || [];
-  const titles = [];
-  if (!shards.length) return { titles, complete: true };
-
-  const first = await loadJson(catalogUrl(`data/catalog/${shards[0].file}`, version), "default");
-  titles.push(...(first.titles || []));
-  if (onPartial) onPartial(titles.slice(), shards.length === 1);
-
-  for (let index = 1; index < shards.length; index += CATALOG_BATCH_SIZE) {
-    const batch = shards.slice(index, index + CATALOG_BATCH_SIZE);
-    const loaded = await Promise.all(
-      batch.map((shard) => loadJson(catalogUrl(`data/catalog/${shard.file}`, version), "default"))
-    );
-    for (const shard of loaded) {
-      titles.push(...(shard.titles || []));
-    }
-    if (onPartial) onPartial(titles.slice(), index + batch.length >= shards.length);
-  }
-  return { titles, complete: true };
-}
-
 async function loadJson(path, cache = "no-cache") {
   const response = await fetch(path, { cache });
   if (!response.ok) throw new Error(`تعذر تحميل ${path}`);
@@ -131,15 +113,15 @@ function displayGenres(item) {
   return arabic.length ? arabic : (item.genres || []);
 }
 
-function fillSelect(select, values) {
+function fillGenreSelect(select, genres) {
   const current = select.value;
   const first = select.querySelector("option");
   select.innerHTML = "";
   select.appendChild(first);
-  [...values].sort((a, b) => a.localeCompare(b, "ar")).forEach((value) => {
+  [...genres].sort((a, b) => String(a.label || "").localeCompare(String(b.label || ""), "ar")).forEach((genre) => {
     const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
+    option.value = genre.id;
+    option.textContent = genre.label || genre.id;
     select.appendChild(option);
   });
   if ([...select.options].some((option) => option.value === current)) {
@@ -165,56 +147,182 @@ function renderStats() {
   els.modeBanner.textContent = `الفهرس يعمل من صفحات Prime Video العامة. آخر تحديث: ${formatDate(stats.last_updated)}`;
 }
 
-function matchesSearch(item, query) {
-  if (!query) return true;
-  const hay = item._search || catalogSearchText(item);
-  return hay.includes(query);
+
+function versioned(path) {
+  return catalogUrl(path, state.browse && state.browse.generated_at);
 }
 
-function filteredTitles() {
-  const query = normalizeSearchText(els.searchInput.value);
-  const type = els.typeFilter.value;
-  const art = els.artFilter.value;
-  const recent = els.recentFilter.value;
-  const genre = els.genreFilter.value;
+async function loadCard(titleId) {
+  const key = String(titleId);
+  if (state.cards[key]) return state.cards[key];
+  try {
+    const card = await loadJson(versioned(`data/browse/cards/${encodeURIComponent(key)}.json`), "default");
+    state.cards[key] = card;
+    return card;
+  } catch {
+    return null;
+  }
+}
+
+async function loadCards(ids) {
+  const cards = await Promise.all(ids.map((id) => loadCard(id)));
+  return cards.filter(Boolean);
+}
+
+async function loadIdIndex(kind, key) {
+  const cacheKey = `${kind}:${key || ""}`;
+  if (state.idCache[cacheKey]) return state.idCache[cacheKey];
+  const base = key ? `data/browse/ids/${kind}/${encodeURIComponent(key)}` : `data/browse/ids/${kind}`;
+  const manifest = await loadJson(versioned(`${base}/index.json`), "default");
+  const rows = [];
+  for (const shard of manifest.shards || []) {
+    const payload = await loadJson(versioned(`${base}/${shard}`), "default");
+    const ids = payload.ids || [];
+    for (let i = 0; i < ids.length; i += 1) {
+      rows.push({
+        id: ids[i],
+        year: (payload.year || [])[i] || 0,
+        seen: (payload.seen || [])[i] || "",
+        episodes: (payload.episodes || [])[i] || 0,
+        title: (payload.title || [])[i] || "",
+      });
+    }
+  }
+  state.idCache[cacheKey] = rows;
+  return rows;
+}
+
+function activeFilters() {
+  const filters = [];
+  if (els.typeFilter.value !== "all") filters.push(["type", els.typeFilter.value]);
+  if (els.artFilter.value !== "all") filters.push(["art", els.artFilter.value]);
+  if (els.recentFilter.value === "recent") filters.push(["recent", ""]);
+  if (els.genreFilter.value !== "all") filters.push(["genre", els.genreFilter.value]);
+  return filters;
+}
+
+function sortRows(rows, sort) {
+  const copy = rows.slice();
+  copy.sort((a, b) => {
+    if (sort === "year_desc") return (b.year || 0) - (a.year || 0) || String(a.title).localeCompare(String(b.title), "ar");
+    if (sort === "year_asc") return (a.year || 9999) - (b.year || 9999) || String(a.title).localeCompare(String(b.title), "ar");
+    if (sort === "recent") return String(b.seen || "").localeCompare(String(a.seen || ""));
+    if (sort === "episodes") return (b.episodes || 0) - (a.episodes || 0) || String(a.title).localeCompare(String(b.title), "ar");
+    return String(a.title || "").localeCompare(String(b.title || ""), "ar");
+  });
+  return copy;
+}
+
+function searchWords(value) {
+  return normalizeSearchText(value).match(/[0-9A-Za-z\u0600-\u06FF]+/g) || [];
+}
+
+async function loadSearchPrefix(prefix) {
+  if (state.searchCache[prefix]) return state.searchCache[prefix];
+  const files = ((state.searchIndex || {}).prefixes || {})[prefix] || [];
+  const titles = [];
+  for (const file of files) {
+    const payload = await loadJson(versioned(`data/browse/search/${file}`), "default");
+    titles.push(...(payload.titles || []));
+  }
+  state.searchCache[prefix] = titles;
+  return titles;
+}
+
+async function searchRows(query) {
+  const words = searchWords(query);
+  if (!words.length) return null;
+  let matched = null;
+  for (const word of words) {
+    const prefix = word.length >= 2 ? word.slice(0, 2) : word;
+    const titles = await loadSearchPrefix(prefix);
+    const ids = new Map();
+    for (const item of titles) {
+      const hayWords = searchWords(`${item.title_ar || ""} ${item.title_en || ""}`);
+      if (hayWords.some((candidate) => candidate.startsWith(word))) ids.set(String(item.id), item);
+    }
+    if (matched === null) matched = ids;
+    else {
+      for (const id of [...matched.keys()]) {
+        if (!ids.has(id)) matched.delete(id);
+      }
+    }
+  }
+  return [...(matched || new Map()).values()].map((item) => ({
+    id: String(item.id),
+    year: item.year || 0,
+    seen: "",
+    episodes: 0,
+    title: item.title_ar || item.title_en || "",
+  }));
+}
+
+async function resolveRows() {
+  const query = els.searchInput.value;
+  const filters = activeFilters();
   const sort = els.sortFilter.value;
+  let rows = null;
+  if (query.trim()) {
+    rows = await searchRows(query);
+  }
+  if (!filters.length && !query.trim() && sort === "title") {
+    return null;
+  }
+  if (!filters.length && !query.trim()) {
+    return sortRows(await loadIdIndex("all", ""), sort);
+  }
+  const lists = [];
+  if (rows) {
+    if (sort === "recent" || sort === "episodes") {
+      const cards = await loadCards(rows.map((row) => row.id));
+      rows = cards.map((card) => ({
+        id: String(card.id),
+        year: card.year || 0,
+        seen: card.first_seen || "",
+        episodes: card.episode_count || 0,
+        title: card.title_ar || card.title_en || "",
+      }));
+    }
+    lists.push(rows);
+  }
+  for (const [kind, key] of filters) {
+    lists.push(await loadIdIndex(kind, key));
+  }
+  if (!lists.length) return [];
+  lists.sort((a, b) => a.length - b.length);
+  let current = lists[0];
+  for (const next of lists.slice(1)) {
+    const allowed = new Set(next.map((row) => row.id));
+    const richer = new Map(next.map((row) => [row.id, row]));
+    current = current.filter((row) => allowed.has(row.id)).map((row) => richer.get(row.id) || row);
+  }
+  return sortRows(current, sort);
+}
 
-  const items = state.titles.filter((item) => {
-    if (!matchesSearch(item, query)) return false;
-    if (type !== "all" && item.type !== type) return false;
-    if (art === "poster" && !item.has_poster) return false;
-    if (art === "logo" && !item.has_logo) return false;
-    if (art === "backdrop" && !item.has_backdrop) return false;
-    if (art === "missing" && item.artwork_complete) return false;
-    if (recent === "recent" && !(item.recent || state.recentIds.has(item.id))) return false;
-    if (genre !== "all" && !(displayGenres(item).includes(genre))) return false;
-    return true;
-  });
-
-  items.sort((a, b) => {
-    if (sort === "year_desc") return (b.year || 0) - (a.year || 0);
-    if (sort === "year_asc") return (a.year || 9999) - (b.year || 9999);
-    if (sort === "recent") return String(b.first_seen || "").localeCompare(String(a.first_seen || ""));
-    if (sort === "episodes") return (b.episode_count || 0) - (a.episode_count || 0);
-    return titleOf(a).localeCompare(titleOf(b), "ar");
-  });
-  return items;
+function pagePath() {
+  const sort = els.sortFilter.value || "title";
+  const filters = activeFilters();
+  const query = els.searchInput.value.trim();
+  const page = String(state.page).padStart(4, "0");
+  if (!query && !filters.length && sort === "title") return `data/browse/pages/title/${page}.json`;
+  if (!query && filters.length === 1 && sort === "title") {
+    const [kind, key] = filters[0];
+    if (kind === "recent") return `data/browse/filters/recent/${page}.json`;
+    return `data/browse/filters/${kind}/${encodeURIComponent(key)}/${page}.json`;
+  }
+  return "";
 }
 
 function badge(text, kind) {
   return `<span class="badge ${kind}">${escapeHtml(text)}</span>`;
 }
 
-function renderCatalog() {
-  const items = filteredTitles();
-  const visible = items.slice(0, state.visibleCount);
-  els.resultCount.textContent = `${items.length} نتيجة`;
+function renderCards(items) {
   if (!items.length) {
     els.catalogGrid.innerHTML = `<p class="empty">لا توجد نتائج مطابقة للبحث أو التصفية الحالية.</p>`;
-    if (els.loadMoreBtn) els.loadMoreBtn.hidden = true;
     return;
   }
-  els.catalogGrid.innerHTML = visible
+  els.catalogGrid.innerHTML = items
     .map((item) => {
       const posterUrl = safeHttpUrl(item.poster);
       const posterFallback = safeHttpUrl(item.poster_fallback);
@@ -244,16 +352,99 @@ function renderCatalog() {
       `;
     })
     .join("");
-  if (els.loadMoreBtn) {
-    const remaining = items.length - visible.length;
-    els.loadMoreBtn.hidden = remaining <= 0;
-    els.loadMoreBtn.textContent = remaining > 0 ? `عرض المزيد (${remaining})` : "عرض المزيد";
-  }
 }
 
-function resetVisibleAndRender() {
-  state.visibleCount = PAGE_SIZE;
-  renderCatalog();
+function renderPager() {
+  if (!els.pager) return;
+  if (state.pageCount <= 1) {
+    els.pager.innerHTML = "";
+    return;
+  }
+  const buttons = [];
+  buttons.push(`<button class="action-btn" type="button" data-page="${state.page - 1}" ${state.page <= 1 ? "disabled" : ""}>السابق</button>`);
+  const windowStart = Math.max(1, state.page - 2);
+  const windowEnd = Math.min(state.pageCount, windowStart + 4);
+  for (let page = windowStart; page <= windowEnd; page += 1) {
+    buttons.push(`<button class="action-btn${page === state.page ? " current" : ""}" type="button" data-page="${page}">${page}</button>`);
+  }
+  buttons.push(`<button class="action-btn" type="button" data-page="${state.page + 1}" ${state.page >= state.pageCount ? "disabled" : ""}>التالي</button>`);
+  els.pager.innerHTML = buttons.join("");
+}
+
+async function renderCatalog() {
+  const requestId = ++state.requestId;
+  const direct = pagePath();
+  let items = [];
+  if (direct) {
+    const pageFile = direct;
+    try {
+      const payload = await loadJson(versioned(pageFile), "default");
+      if (requestId !== state.requestId) return;
+      items = payload.titles || [];
+      if (!items.length && payload.ids) items = await loadCards(payload.ids);
+      if (requestId !== state.requestId) return;
+      const manifestPath = pageFile.replace(/\/\d+\.json$/, "/index.json");
+      const manifest = await loadJson(versioned(manifestPath), "default");
+      if (requestId !== state.requestId) return;
+      state.resultCount = manifest.count || items.length;
+      state.pageCount = manifest.pages || 1;
+    } catch (error) {
+      if (state.page !== 1) {
+        state.page = 1;
+        return renderCatalog();
+      }
+      throw error;
+    }
+  } else {
+    const rows = await resolveRows();
+    if (requestId !== state.requestId) return;
+    state.resultCount = rows.length;
+    state.pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    if (state.page > state.pageCount) state.page = state.pageCount;
+    const slice = rows.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+    items = await loadCards(slice.map((row) => row.id));
+    if (requestId !== state.requestId) return;
+  }
+  for (const item of items) state.cards[String(item.id)] = item;
+  els.resultCount.textContent = `${state.resultCount} نتيجة`;
+  renderCards(items);
+  renderPager();
+}
+
+function resetPageAndRender() {
+  state.page = 1;
+  renderCatalog().catch((error) => {
+    els.modeBanner.textContent = error.message;
+  });
+}
+
+function renderAll() {
+  renderStats();
+  renderUpdates();
+  return renderCatalog();
+}
+
+async function boot() {
+  try {
+    const [stats, recent, browse] = await Promise.all([
+      loadJson("data/stats.json"),
+      loadJson("data/recent.json"),
+      loadJson("data/browse/index.json"),
+    ]);
+    state.stats = stats || {};
+    state.updates = recent.items || recent.updates || [];
+    state.recentIds = new Set(
+      state.updates.filter((item) => item.kind === "title").map((item) => item.id).filter(Boolean)
+    );
+    state.browse = browse || {};
+    state.searchIndex = await loadJson(versioned("data/browse/search/index.json"), "default");
+    fillGenreSelect(els.genreFilter, state.browse.genres || []);
+    renderStats();
+    renderUpdates();
+    await renderCatalog();
+  } catch (error) {
+    els.modeBanner.textContent = error.message;
+  }
 }
 
 function renderUpdates() {
@@ -313,13 +504,13 @@ async function loadTitleDetails(id) {
     state.details[key] = details;
     return details;
   } catch {
-    return state.titles.find((item) => String(item.id) === key) || {};
+    return state.cards[key] || {};
   }
 }
 
 async function openModal(id) {
   const titleId = String(id);
-  const item = state.titles.find((entry) => String(entry.id) === titleId);
+  const item = state.cards[titleId] || await loadCard(titleId);
   if (!item) return;
   state.activeModalId = titleId;
   els.modalBody.innerHTML = `<p class="meta">جاري تحميل التفاصيل…</p>`;
@@ -379,40 +570,6 @@ async function openModal(id) {
   `;
 }
 
-function renderAll() {
-  renderStats();
-  renderCatalog();
-  renderUpdates();
-}
-
-async function boot() {
-  try {
-    const [stats, recent] = await Promise.all([
-      loadJson("data/stats.json"),
-      loadJson("data/recent.json"),
-    ]);
-    state.stats = stats || {};
-    state.updates = recent.items || recent.updates || [];
-    state.recentIds = new Set(
-      state.updates.filter((item) => item.kind === "title").map((item) => item.id).filter(Boolean)
-    );
-    const applyTitles = (titles) => {
-      state.titles = titles.map((item) => {
-        item._search = catalogSearchText(item);
-        return item;
-      });
-      fillSelect(
-        els.genreFilter,
-        new Set(state.titles.flatMap((item) => displayGenres(item)).filter(Boolean))
-      );
-      renderAll();
-    };
-    const catalog = await loadCatalog((partial) => applyTitles(partial));
-    applyTitles(catalog.titles || []);
-  } catch (error) {
-    els.modeBanner.textContent = error.message;
-  }
-}
 
 els.catalogGrid.addEventListener(
   "error",
@@ -450,7 +607,7 @@ els.modalBody.addEventListener("click", async (event) => {
 
 els.searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(resetVisibleAndRender, SEARCH_DEBOUNCE_MS);
+  searchTimer = setTimeout(resetPageAndRender, SEARCH_DEBOUNCE_MS);
 });
 
 els.modal.addEventListener("click", (event) => {
@@ -468,12 +625,19 @@ els.modal.addEventListener("close", () => {
   els.recentFilter,
   els.genreFilter,
   els.sortFilter,
-].forEach((el) => el.addEventListener("change", resetVisibleAndRender));
+].forEach((el) => el.addEventListener("change", resetPageAndRender));
 
-if (els.loadMoreBtn) {
-  els.loadMoreBtn.addEventListener("click", () => {
-    state.visibleCount += PAGE_SIZE;
-    renderCatalog();
+if (els.pager) {
+  els.pager.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+    const page = Number(button.getAttribute("data-page"));
+    if (!page || page === state.page) return;
+    state.page = page;
+    renderCatalog().catch((error) => {
+      els.modeBanner.textContent = error.message;
+    });
+    els.catalogGrid.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
 

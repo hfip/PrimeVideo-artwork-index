@@ -34,8 +34,13 @@ def test_build_dashboard_data_writes_catalog_and_slim_titles(tmp_path: Path):
     }
     result = build_dashboard_data(data_dir=data_dir, docs_data_dir=docs_data, titles=[title])
     assert result["catalog"] == 1
-    index = json.loads((docs_data / "catalog" / "index.json").read_text(encoding="utf-8"))
+    index = json.loads((docs_data / "browse" / "index.json").read_text(encoding="utf-8"))
     assert index["count"] == 1
+    page = json.loads((docs_data / "browse" / "pages" / "title" / "0001.json").read_text(encoding="utf-8"))
+    assert page["titles"][0]["id"] == "0AAA"
+    assert page["titles"][0]["poster"] == "https://example.test/poster.jpg"
+    search = json.loads((docs_data / "browse" / "search" / "index.json").read_text(encoding="utf-8"))
+    assert "اب" in search["prefixes"] or "ch" in search["prefixes"]
     detail = json.loads((docs_data / "titles" / "0AAA.json").read_text(encoding="utf-8"))
     assert detail["description_ar"] == "وصف"
     assert "artwork" not in detail
