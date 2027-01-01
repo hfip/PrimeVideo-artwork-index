@@ -6,6 +6,8 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from primevideo_index.textutil import has_arabic
+
 PAGE_SIZE = 50
 ID_SHARD_SIZE = 2000
 MAX_SHARD_BYTES = 280_000
@@ -33,6 +35,10 @@ def search_prefixes(title_ar: Any, title_en: Any) -> set[str]:
     for word in search_words(title_ar) + search_words(title_en):
         prefixes.add(word[:2] if len(word) >= 2 else word)
     return prefixes
+
+
+def has_arabic_metadata(title: dict[str, Any]) -> bool:
+    return has_arabic(title.get("title_ar")) or has_arabic(title.get("description_ar")) or has_arabic(title.get("synopsis_ar"))
 
 
 def card_entry(entry: dict[str, Any]) -> dict[str, Any]:
@@ -171,7 +177,9 @@ def write_browse_indexes(
     cards = []
     for entry in catalog_titles:
         card = card_entry(entry)
-        source = titles_by_id.get(str(entry.get("id") or ""), {})
+        source = titles_by_id.get(str(entry.get("id") or ""), entry)
+        if has_arabic_metadata(source) or has_arabic_metadata(entry):
+            card["ar"] = 1
         genre_source = source.get("genres") or source.get("genre_rows") or []
         card["genre_ids"] = [
             str(genre.get("id"))
@@ -185,7 +193,7 @@ def write_browse_indexes(
         "title": _write_pages(browse_dir / "pages" / "title", sort_cards(cards, "title"), generated_at)
     }
 
-    filters: dict[str, Any] = {"type": {}, "year": {}, "genre": {}, "art": {}, "recent": {}}
+    filters: dict[str, Any] = {"type": {}, "year": {}, "genre": {}, "art": {}, "recent": {}, "arabic": {}}
     grouped: dict[str, dict[str, list[dict[str, Any]]]] = {
         "type": {},
         "year": {},
@@ -193,6 +201,7 @@ def write_browse_indexes(
         "art": {"poster": [], "logo": [], "backdrop": [], "missing": []},
     }
     recent_cards: list[dict[str, Any]] = []
+    arabic_cards: list[dict[str, Any]] = []
     genre_labels: dict[str, str] = {}
     for entry, card in zip(catalog_titles, cards, strict=True):
         grouped["type"].setdefault(str(card.get("type") or "MOVIE"), []).append(card)
@@ -220,6 +229,8 @@ def write_browse_indexes(
             grouped["art"]["missing"].append(card)
         if card.get("recent"):
             recent_cards.append(card)
+        if card.get("ar"):
+            arabic_cards.append(card)
 
     for kind in ("type", "year", "genre", "art"):
         for key, rows in grouped[kind].items():
@@ -228,6 +239,8 @@ def write_browse_indexes(
             _write_id_list(browse_dir / "ids" / kind / key, ordered, generated_at)
     filters["recent"] = _write_id_pages(browse_dir / "filters" / "recent", sort_cards(recent_cards, "title"), generated_at)
     _write_id_list(browse_dir / "ids" / "recent", sort_cards(recent_cards, "title"), generated_at)
+    filters["arabic"] = _write_id_pages(browse_dir / "filters" / "arabic", sort_cards(arabic_cards, "title"), generated_at)
+    _write_id_list(browse_dir / "ids" / "arabic", sort_cards(arabic_cards, "title"), generated_at)
     _write_id_list(browse_dir / "ids" / "all", sort_cards(cards, "title"), generated_at)
 
     for card in cards:
@@ -244,6 +257,7 @@ def write_browse_indexes(
                     "year": card.get("year"),
                     "type": card.get("type"),
                     "poster": card.get("poster"),
+                    **({"ar": 1} if card.get("ar") else {}),
                 }
             )
     search_manifest = {"generated_at": generated_at, "prefixes": {}}

@@ -36,6 +36,7 @@ const els = {
   artFilter: document.getElementById("artFilter"),
   recentFilter: document.getElementById("recentFilter"),
   genreFilter: document.getElementById("genreFilter"),
+  arabicFilter: document.getElementById("arabicFilter"),
   sortFilter: document.getElementById("sortFilter"),
   resultCount: document.getElementById("resultCount"),
   modeBanner: document.getElementById("modeBanner"),
@@ -198,6 +199,7 @@ function activeFilters() {
   if (els.artFilter.value !== "all") filters.push(["art", els.artFilter.value]);
   if (els.recentFilter.value === "recent") filters.push(["recent", ""]);
   if (els.genreFilter.value !== "all") filters.push(["genre", els.genreFilter.value]);
+  if (els.arabicFilter && els.arabicFilter.value === "arabic") filters.push(["arabic", ""]);
   return filters;
 }
 
@@ -307,7 +309,7 @@ function pagePath() {
   if (!query && !filters.length && sort === "title") return `data/browse/pages/title/${page}.json`;
   if (!query && filters.length === 1 && sort === "title") {
     const [kind, key] = filters[0];
-    if (kind === "recent") return `data/browse/filters/recent/${page}.json`;
+    if (kind === "recent" || kind === "arabic") return `data/browse/filters/${kind}/${page}.json`;
     return `data/browse/filters/${kind}/${encodeURIComponent(key)}/${page}.json`;
   }
   return "";
@@ -337,6 +339,7 @@ function renderCards(items) {
             ${poster}
             <div class="badges">
               ${badge(TYPE_LABELS[item.type] || item.type, "warn")}
+              ${item.ar ? badge("عربي", "ok") : badge("EN", "warn")}
               ${item.has_poster ? badge("بوستر", "ok") : badge("بدون بوستر", "miss")}
               ${item.has_logo ? badge("شعار", "ok") : badge("بدون شعار", "miss")}
               ${item.available === false ? badge("غير متاح", "miss") : ""}
@@ -624,8 +627,9 @@ els.modal.addEventListener("close", () => {
   els.artFilter,
   els.recentFilter,
   els.genreFilter,
+  els.arabicFilter,
   els.sortFilter,
-].forEach((el) => el.addEventListener("change", resetPageAndRender));
+].forEach((el) => el && el.addEventListener("change", resetPageAndRender));
 
 if (els.pager) {
   els.pager.addEventListener("click", (event) => {
