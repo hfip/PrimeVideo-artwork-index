@@ -18,3 +18,5 @@ def test_arabic_workflow_is_sharded_resumable_and_shares_publish_lock():
     assert "--pause 0.4" in text
     assert "path: data/state.json" in text
     assert text.count("timeout-minutes: 150") >= 3
+    assert text.count("gh workflow run deploy-pages.yml --ref main") == 2
+    assert "actions: write" in text

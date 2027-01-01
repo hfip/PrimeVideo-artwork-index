@@ -45,7 +45,7 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 | `schema/` | JSON Schema files for the published catalog, stats, recent updates, and title records |
 | `AGENTS.md` | Guide for AI coding agents, LLM tools, and developers working with assistants |
 
-The dashboard reads the sharded catalog, stats, recent updates, and slim per-title JSON from `docs/data/`. The `Deploy dashboard` workflow restores `data-latest`, rebuilds those files, and publishes `docs/` with GitHub Pages Actions. Until Pages is switched to GitHub Actions, the existing branch deploy continues to serve the committed `docs/` files. Full records live on the rolling [`data-latest` release](https://github.com/hfip/PrimeVideo-artwork-index/releases/tag/data-latest): `manifest.json`, `titles-<prefix>.json.gz`, and [`primevideo.sqlite.gz`](https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz). Each indexer run restores the previous full records from those shards before crawling. If the release is missing or corrupt, the run falls back to local `data/titles` while that directory is still present, and it refuses to publish a catalog that dropped more than 5% of titles.
+The dashboard reads the sharded catalog, stats, recent updates, and slim per-title JSON from `docs/data/`. `docs/data/catalog/` and `docs/data/titles/` are generated and not committed. The `Deploy dashboard` workflow restores `data-latest`, rebuilds those folders, and publishes `docs/` with GitHub Pages Actions. Update, seed-backfill, and Arabic enrichment runs dispatch that deploy after they publish `data-latest`. Full records live on the rolling [`data-latest` release](https://github.com/hfip/PrimeVideo-artwork-index/releases/tag/data-latest): `manifest.json`, `titles-<prefix>.json.gz`, and [`primevideo.sqlite.gz`](https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz). Each indexer run restores the previous full records from those shards before crawling. If the release is missing or corrupt, the run falls back to local `data/titles` while that directory is still present, and it refuses to publish a catalog that dropped more than 5% of titles.
 
 ## SQLite schema
 
@@ -117,7 +117,7 @@ Published JSON Schema URLs:
 
 Repository settings the owner must confirm:
 
-1. **Settings → Pages**: Deploy from branch `main`, folder `/docs`
+1. **Settings → Pages**: Source **GitHub Actions**
 2. **Settings → Actions → General → Workflow permissions**: Read and write permissions, so the daily job can commit data, upload the release asset, and manage the health issue
 3. **Settings → Actions → General**: Allow GitHub Actions to create and approve pull requests is optional for this setup; auto-merge uses `gh pr merge` with the workflow token
 4. **Settings → General → Pull Requests**: squash merging should stay enabled

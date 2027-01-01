@@ -26,7 +26,7 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  actions: write
 
 concurrency:
   group: update-index
@@ -285,6 +285,8 @@ jobs:
           git rm -r --cached --ignore-unmatch data/titles
           git rm -r --cached --ignore-unmatch data/release-remote-check
           git rm --cached --ignore-unmatch data/catalog.json
+          git rm -r --cached --ignore-unmatch docs/data/catalog
+          git rm -r --cached --ignore-unmatch docs/data/titles
 
       - name: Commit merged catalog
         run: |
@@ -321,6 +323,11 @@ jobs:
           gh release upload data-latest data/release/catalog.json.gz --clobber
           gh release upload data-latest data/release/state-bulk.json.gz --clobber
           python -m primevideo_index --mode verify-release --json
+
+      - name: Redeploy dashboard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-pages.yml --ref main
 
       - name: Report shard failures
         if: ${{ needs.index.result != 'success' }}
@@ -402,6 +409,8 @@ jobs:
           git rm -r --cached --ignore-unmatch data/titles
           git rm -r --cached --ignore-unmatch data/release-remote-check
           git rm --cached --ignore-unmatch data/catalog.json
+          git rm -r --cached --ignore-unmatch docs/data/catalog
+          git rm -r --cached --ignore-unmatch docs/data/titles
 
       - name: Commit merged catalog
         run: |
@@ -438,3 +447,8 @@ jobs:
           gh release upload data-latest data/release/catalog.json.gz --clobber
           gh release upload data-latest data/release/state-bulk.json.gz --clobber
           python -m primevideo_index --mode verify-release --json
+
+      - name: Redeploy dashboard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-pages.yml --ref main

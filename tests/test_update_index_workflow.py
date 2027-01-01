@@ -56,3 +56,5 @@ def test_commit_and_release_require_successful_health_outcome():
     assert "steps.health.conclusion" not in publish["if"]
     assert "steps.health.outcome" in WORKFLOW.read_text(encoding="utf-8")
     assert report["if"] == "${{ always() }}"
+    assert "gh workflow run deploy-pages.yml --ref main" in text
+    assert text.index("Publish SQLite and title release assets") < text.index("Redeploy dashboard")

@@ -120,6 +120,8 @@ jobs:
           git rm -r --cached --ignore-unmatch data/titles
           git rm -r --cached --ignore-unmatch data/release-remote-check
           git rm --cached --ignore-unmatch data/catalog.json
+          git rm -r --cached --ignore-unmatch docs/data/catalog
+          git rm -r --cached --ignore-unmatch docs/data/titles
 
       - name: Commit meaningful catalog changes
         id: publish
@@ -198,6 +200,12 @@ jobs:
           gh release upload data-latest data/release/catalog.json.gz --clobber
           gh release upload data-latest data/release/state-bulk.json.gz --clobber
           python -m primevideo_index --mode verify-release --json
+
+      - name: Redeploy dashboard
+        if: ${{ github.event.inputs.mode != 'smoke' && steps.release.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-pages.yml --ref main
 
       - name: Continue unfinished backfill
         if: ${{ github.event.inputs.mode != 'smoke' && steps.indexer.outcome == 'success' && steps.validate.outcome == 'success' && steps.health.outcome == 'success' }}
