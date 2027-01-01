@@ -39,6 +39,7 @@ def test_build_dashboard_data_writes_catalog_and_slim_titles(tmp_path: Path):
     page = json.loads((docs_data / "browse" / "pages" / "title" / "0001.json").read_text(encoding="utf-8"))
     assert page["titles"][0]["id"] == "0AAA"
     assert page["titles"][0]["poster"] == "https://example.test/poster.jpg"
+    assert page["titles"][0]["ar"] == 1
     search = json.loads((docs_data / "browse" / "search" / "index.json").read_text(encoding="utf-8"))
     assert "اب" in search["prefixes"] or "ch" in search["prefixes"]
     detail = json.loads((docs_data / "titles" / "0AAA.json").read_text(encoding="utf-8"))
