@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +76,11 @@ def _as_int(value: Any) -> int:
         return 0
 
 
+def _duplicate_ids(ids: list[Any]) -> list[Any]:
+    counts = Counter(ids)
+    return sorted(item_id for item_id, count in counts.items() if count > 1)
+
+
 def sanity_check_dataset(
     *,
     catalog: dict[str, Any],
@@ -88,11 +94,11 @@ def sanity_check_dataset(
     catalog_ids = [item.get("id") for item in catalog_titles]
     title_ids = [item.get("id") for item in titles]
 
-    duplicate_catalog = sorted({item_id for item_id in catalog_ids if catalog_ids.count(item_id) > 1})
+    duplicate_catalog = _duplicate_ids(catalog_ids)
     if duplicate_catalog:
         errors.append(f"catalog.json has duplicate ids: {duplicate_catalog[:10]}")
 
-    duplicate_titles = sorted({item_id for item_id in title_ids if title_ids.count(item_id) > 1})
+    duplicate_titles = _duplicate_ids(title_ids)
     if duplicate_titles:
         errors.append(f"titles/*.json has duplicate ids: {duplicate_titles[:10]}")
 

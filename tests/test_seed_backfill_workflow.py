@@ -25,6 +25,7 @@ def test_seed_backfill_workflow_shards_and_merges():
     assert "!cancelled()" in text
     assert "shard-${{ matrix.shard }}-1" in text
     assert "primevideo_index.salvage_artifacts" in text
+    assert text.count("timeout-minutes: 150") >= 3
     assert "actions/download-artifact@v4\n        with:\n          run-id:" not in text
     assert text.count("python -m primevideo_index.salvage_artifacts") == 2
     assert "--expected-shards" in text
