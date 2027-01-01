@@ -30,3 +30,5 @@ def test_seed_backfill_workflow_shards_and_merges():
     assert text.count("python -m primevideo_index.salvage_artifacts") == 2
     assert "--expected-shards" in text
     assert 'state["shard_count"] = count' in text
+    assert text.count("gh workflow run deploy-pages.yml --ref main") == 2
+    assert "actions: write" in text

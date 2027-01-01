@@ -13,3 +13,4 @@ def test_deploy_pages_rebuilds_dashboard_data_and_can_run_without_a_crawl():
     assert "actions/deploy-pages@v4" in text
     assert "pages: write" in text
     assert "id-token: write" in text
+    assert text.index("--mode build-pages") < text.index("actions/upload-pages-artifact@v4")
