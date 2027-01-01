@@ -29,9 +29,9 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 | File | Contents |
 | --- | --- |
 | `data/catalog.json` | Full compact title index for search and filters. Published as the `data-latest` asset `catalog.json.gz` and rebuilt locally. Not committed. |
-| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
+| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded catalog index rebuilt locally. The dashboard uses generated browse pages |
 | `docs/data/titles/<id>.json` | Compact title details for the dashboard: descriptions, people, and episode summaries |
-| `docs/data/catalog/` | Sharded dashboard search index. `docs/data/catalog.json` is not published |
+| `docs/data/browse/` | Paged dashboard listing, filter id lists, and prefix search shards. Generated during Pages deploy and not committed |
 | `data/recent.json` | Recently added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, episode totals, artwork coverage, observed region, and last update time |
 | `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint. Bulky resolved-id, title, and listing-artwork maps are published as `state-bulk.json.gz`. |
@@ -45,7 +45,7 @@ GitHub Actions also runs from US infrastructure, so the published catalog is exp
 | `schema/` | JSON Schema files for the published catalog, stats, recent updates, and title records |
 | `AGENTS.md` | Guide for AI coding agents, LLM tools, and developers working with assistants |
 
-The dashboard reads the sharded catalog, stats, recent updates, and slim per-title JSON from `docs/data/`. `docs/data/catalog/` and `docs/data/titles/` are generated and not committed. The `Deploy dashboard` workflow restores `data-latest`, rebuilds those folders, and publishes `docs/` with GitHub Pages Actions. Update, seed-backfill, and Arabic enrichment runs dispatch that deploy after they publish `data-latest`. Full records live on the rolling [`data-latest` release](https://github.com/hfip/PrimeVideo-artwork-index/releases/tag/data-latest): `manifest.json`, `titles-<prefix>.json.gz`, and [`primevideo.sqlite.gz`](https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz). Each indexer run restores the previous full records from those shards before crawling. If the release is missing or corrupt, the run falls back to local `data/titles` while that directory is still present, and it refuses to publish a catalog that dropped more than 5% of titles.
+The dashboard reads paged browse files, stats, recent updates, and slim per-title JSON from `docs/data/`. `docs/data/browse/` and `docs/data/titles/` are generated and not committed. Each listing or search page holds 50 titles. The `Deploy dashboard` workflow restores `data-latest`, rebuilds those folders, and publishes `docs/` with GitHub Pages Actions. Update, seed-backfill, and Arabic enrichment runs dispatch that deploy after they publish `data-latest`. Full records live on the rolling [`data-latest` release](https://github.com/hfip/PrimeVideo-artwork-index/releases/tag/data-latest): `manifest.json`, `titles-<prefix>.json.gz`, and [`primevideo.sqlite.gz`](https://github.com/hfip/PrimeVideo-artwork-index/releases/download/data-latest/primevideo.sqlite.gz). Each indexer run restores the previous full records from those shards before crawling. If the release is missing or corrupt, the run falls back to local `data/titles` while that directory is still present, and it refuses to publish a catalog that dropped more than 5% of titles.
 
 ## SQLite schema
 

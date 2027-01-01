@@ -20,12 +20,12 @@ This project stores publicly accessible metadata and reference URLs only. It doe
 
 ## Files
 
-Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: sharded catalog, stats, recent updates, and slim per-title details. Full title records, checksummed shards, and the gzipped SQLite database are published on the rolling `data-latest` release and are not committed.
+Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: paged browse files, stats, recent updates, and slim per-title details. Full title records, checksummed shards, and the gzipped SQLite database are published on the rolling `data-latest` release and are not committed.
 
 | File | Purpose |
 | --- | --- |
 | `data/catalog.json` | Full compact title index, published as `data-latest` asset `catalog.json.gz` and rebuilt locally from title records or `data/catalog/` shards |
-| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
+| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded catalog index rebuilt locally. The dashboard uses generated `docs/data/browse/` pages instead |
 | `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
 | `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint. Bulky `resolved_ids`, `titles`, and `listing_artwork` maps are published as `data-latest` asset `state-bulk.json.gz` |

@@ -508,12 +508,12 @@ This project stores publicly accessible metadata and reference URLs only. It doe
 
 ## Files
 
-Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: sharded catalog, stats, recent updates, and slim per-title details. Full title records, checksummed shards, and the gzipped SQLite database are published on the rolling `data-latest` release and are not committed.
+Canonical search JSON lives in `data/`. GitHub Pages reads a mirror from `docs/data/`: paged browse files, stats, recent updates, and slim per-title details. Full title records, checksummed shards, and the gzipped SQLite database are published on the rolling `data-latest` release and are not committed.
 
 | File | Purpose |
 | --- | --- |
 | `data/catalog.json` | Full compact title index, published as `data-latest` asset `catalog.json.gz` and rebuilt locally from title records or `data/catalog/` shards |
-| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded search index used by the dashboard |
+| `data/catalog/index.json` and `data/catalog/<shard>.json` | Sharded catalog index rebuilt locally. The dashboard uses generated `docs/data/browse/` pages instead |
 | `data/recent.json` | Newly added titles, seasons, episodes, and removals |
 | `data/stats.json` | Counts by type, artwork coverage, last updated |
 | `data/state.json` | Compact crawl queue, first-seen dates, and content fingerprint. Bulky `resolved_ids`, `titles`, and `listing_artwork` maps are published as `data-latest` asset `state-bulk.json.gz` |
@@ -767,7 +767,12 @@ def build_dashboard_data(
     docs_data_dir.mkdir(parents=True, exist_ok=True)
     docs_titles_dir = docs_data_dir / "titles"
     docs_titles_dir.mkdir(parents=True, exist_ok=True)
-    manifest = write_catalog_shards(docs_data_dir / "catalog", catalog_titles, generated_at)
+    from primevideo_index.browse import write_browse_indexes
+
+    manifest = write_browse_indexes(docs_data_dir, catalog_titles, generated_at, titles)
+    stale_catalog = docs_data_dir / "catalog"
+    if stale_catalog.exists():
+        shutil.rmtree(stale_catalog)
     titles_by_id = {str(title.get("id")): title for title in titles if title.get("id")}
     for title_id, title in titles_by_id.items():
         write_json(docs_titles_dir / f"{title_id}.json", slim_title_detail(title), compact=True)
@@ -829,7 +834,12 @@ def export_outputs(
 
     write_json(data_dir / "catalog.json", catalog, compact=True)
     catalog_manifest = write_catalog_shards(data_dir / "catalog", catalog_titles, generated_at)
-    write_catalog_shards(docs_data_dir / "catalog", catalog_titles, generated_at)
+    from primevideo_index.browse import write_browse_indexes
+
+    write_browse_indexes(docs_data_dir, catalog_titles, generated_at, titles)
+    stale_docs_catalog = docs_data_dir / "catalog"
+    if stale_docs_catalog.exists():
+        shutil.rmtree(stale_docs_catalog)
     write_release_shards(data_dir / "release", titles, generated_at)
     write_json(data_dir / "recent.json", recent)
     write_json(data_dir / "stats.json", stats)
@@ -877,8 +887,6 @@ def export_outputs(
     stale_catalog = docs_data_dir / "catalog.json"
     if stale_catalog.exists():
         stale_catalog.unlink()
-    docs_catalog_dir = docs_data_dir / "catalog"
-    docs_catalog_dir.mkdir(parents=True, exist_ok=True)
     gzip_file(data_dir / "primevideo.sqlite", data_dir / "primevideo.sqlite.gz")
     write_feed(
         root / "docs" / "feed.xml",

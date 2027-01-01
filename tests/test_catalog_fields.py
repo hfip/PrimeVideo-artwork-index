@@ -12,23 +12,17 @@ def test_compact_catalog_keeps_every_field_app_js_reads():
         "id",
         "title_ar",
         "title_en",
-        "gti",
         "year",
         "rating",
         "genres",
         "type",
         "has_poster",
         "has_logo",
-        "has_backdrop",
-        "artwork_complete",
-        "recent",
         "poster",
         "poster_fallback",
         "logo",
-        "logo_png",
-        "logo_fallback",
+        "logo",
         "backdrop",
-        "backdrop_fallback",
         "episode_count",
         "available",
         "imdb_score",
@@ -36,7 +30,7 @@ def test_compact_catalog_keeps_every_field_app_js_reads():
         "first_seen",
     }
     for field in fields:
-        assert any(token in source for token in (f"item.{field}", f"entry.{field}", f"a.{field}", f"b.{field}"))
+        assert any(token in source for token in (f"item.{field}", f"entry.{field}", f"a.{field}", f"b.{field}", f"card.{field}"))
     sample = compact_catalog_entry(
         {
             "id": "0TEST",

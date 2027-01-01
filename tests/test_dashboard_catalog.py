@@ -3,13 +3,15 @@ from pathlib import Path
 APP = Path(__file__).resolve().parents[1] / "docs" / "app.js"
 
 
-def test_dashboard_loads_first_catalog_shard_then_parallel_batches():
+def test_dashboard_loads_paged_browse_files_instead_of_heavy_shards():
     source = APP.read_text(encoding="utf-8")
     assert 'async function loadJson(path, cache = "no-cache")' in source
-    assert 'loadJson("data/catalog/index.json")' in source
+    assert 'loadJson("data/browse/index.json")' in source
     assert 'loadJson("data/stats.json")' in source
     assert 'loadJson("data/recent.json")' in source
-    assert 'loadJson(catalogUrl(`data/catalog/${shards[0].file}`, version), "default")' in source
-    assert "Promise.all" in source
-    assert "CATALOG_BATCH_SIZE" in source
-    assert 'cache = "default"' not in source.split("async function loadJson", 1)[1].split("function formatDate", 1)[0]
+    assert "data/browse/pages/" in source
+    assert "data/browse/filters/" in source
+    assert "data/browse/search/" in source
+    assert "data/browse/cards/" in source
+    assert "data/catalog/" not in source
+    assert "PAGE_SIZE = 50" in source

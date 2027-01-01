@@ -147,8 +147,10 @@ input, select {
 .update strong { color: var(--gold-2); }
 .footer { padding: 8px 0 40px; }
 .empty { color: var(--muted); padding: 24px 0; }
-.pager { display: flex; justify-content: center; margin-top: 18px; }
-.pager .action-btn { min-width: 180px; }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.pager .action-btn { min-width: 44px; }
+.pager .action-btn.current { border-color: var(--gold); color: var(--gold-2); }
+.pager .action-btn:disabled { opacity: 0.45; cursor: default; }
 
 .modal {
   width: min(980px, calc(100% - 24px));
